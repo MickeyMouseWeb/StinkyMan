@@ -1,0 +1,86 @@
+{
+  "Id": "village_0_0",
+  "Objects": [
+    {
+      "CatalogId": "maison",
+      "X": 25,
+      "Y": -96,
+      "Width": 275,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "maison",
+      "X": 480,
+      "Y": -96,
+      "Width": 275,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "fontaine-verte",
+      "X": 465,
+      "Y": 183,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "etal",
+      "X": 590,
+      "Y": 266,
+      "Width": 160,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "etal",
+      "X": 450,
+      "Y": 321,
+      "Width": 160,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "dechets",
+      "X": 225,
+      "Y": 406,
+      "Width": 90,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "sacs",
+      "X": 40,
+      "Y": 145,
+      "Width": 90,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 670,
+      "Y": 129,
+      "Width": 70,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    }
+  ],
+  "Obstacles": []
+}

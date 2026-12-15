@@ -1,0 +1,86 @@
+{
+  "Id": "ruelle_0_0",
+  "Objects": [
+    {
+      "CatalogId": "dumpster-ferme",
+      "X": 56,
+      "Y": 59,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 300,
+      "Y": 73,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "sacs",
+      "X": 392,
+      "Y": 92,
+      "Width": 80,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "poubelles",
+      "X": 648,
+      "Y": 87,
+      "Width": 72,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "baril",
+      "X": 160,
+      "Y": 271,
+      "Width": 38,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "boites",
+      "X": 560,
+      "Y": 289,
+      "Width": 62,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "palette",
+      "X": 340,
+      "Y": 380,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "dechets",
+      "X": 652,
+      "Y": 393,
+      "Width": 58,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    }
+  ],
+  "Obstacles": []
+}

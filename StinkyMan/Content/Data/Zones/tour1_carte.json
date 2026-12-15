@@ -1,0 +1,123 @@
+{
+  "Id": "tour1_carte",
+  "Objects": [
+    {
+      "CatalogId": "pilier",
+      "X": 70,
+      "Y": 88,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 656,
+      "Y": 88,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "panneau",
+      "X": 76,
+      "Y": 364,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "panneau",
+      "X": 640,
+      "Y": 364,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 196,
+      "Y": 347,
+      "Width": 68,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 516,
+      "Y": 347,
+      "Width": 68,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "lampadaire",
+      "X": 206,
+      "Y": 86,
+      "Width": 44,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "lampadaire",
+      "X": 530,
+      "Y": 86,
+      "Width": 44,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "coffre",
+      "X": 342,
+      "Y": 88,
+      "Width": 96,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "tour1:coffre-carte",
+      "Rotation": 0,
+      "Kind": "chest-tour-map",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

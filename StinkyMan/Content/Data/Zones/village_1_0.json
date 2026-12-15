@@ -1,0 +1,76 @@
+{
+  "Id": "village_1_0",
+  "Objects": [
+    {
+      "CatalogId": "maison",
+      "X": 25,
+      "Y": -96,
+      "Width": 275,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "maison",
+      "X": 480,
+      "Y": -96,
+      "Width": 275,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "etal",
+      "X": 520,
+      "Y": 175,
+      "Width": 150,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "caisses-sacs",
+      "X": 200,
+      "Y": 362,
+      "Width": 130,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "caisses-sacs",
+      "X": 480,
+      "Y": 362,
+      "Width": 130,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "baril",
+      "X": 120,
+      "Y": 262,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "dechets",
+      "X": 640,
+      "Y": 282,
+      "Width": 80,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    }
+  ],
+  "Obstacles": []
+}

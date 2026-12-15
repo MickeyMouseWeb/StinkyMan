@@ -1,0 +1,97 @@
+{
+  "Id": "fromagerie_-1_-1",
+  "Objects": [
+    {
+      "CatalogId": "pilier",
+      "X": 110,
+      "Y": 136,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 618,
+      "Y": 136,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "meules",
+      "X": 110,
+      "Y": 341,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "meules",
+      "X": 578,
+      "Y": 341,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "comptoir",
+      "X": 330,
+      "Y": 248,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "fromages-suspendus",
+      "X": 150,
+      "Y": 42,
+      "Width": 84,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "fromages-suspendus",
+      "X": 546,
+      "Y": 42,
+      "Width": 84,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

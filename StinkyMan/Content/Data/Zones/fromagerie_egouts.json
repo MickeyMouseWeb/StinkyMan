@@ -1,0 +1,84 @@
+{
+  "Id": "fromagerie_egouts",
+  "Objects": [
+    {
+      "CatalogId": "tonneaux",
+      "X": 90,
+      "Y": 129,
+      "Width": 88,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 602,
+      "Y": 129,
+      "Width": 88,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "sacs-usine",
+      "X": 90,
+      "Y": 365,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -5,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "sacs-usine",
+      "X": 598,
+      "Y": 365,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 5,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 240,
+      "Y": 96,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 488,
+      "Y": 341,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

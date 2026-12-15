@@ -1,0 +1,96 @@
+{
+  "Id": "ruelle_-1_0",
+  "Objects": [
+    {
+      "CatalogId": "dumpster-ouvert",
+      "X": 48,
+      "Y": 71,
+      "Width": 128,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "sacs",
+      "X": 196,
+      "Y": 84,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "baril",
+      "X": 532,
+      "Y": 92,
+      "Width": 38,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 584,
+      "Y": 73,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "boites",
+      "X": 660,
+      "Y": 96,
+      "Width": 62,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "poubelles",
+      "X": 48,
+      "Y": 330,
+      "Width": 80,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "dechets",
+      "X": 300,
+      "Y": 380,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "cone",
+      "X": 520,
+      "Y": 378,
+      "Width": 30,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "pneu",
+      "X": 640,
+      "Y": 384,
+      "Width": 48,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    }
+  ],
+  "Obstacles": []
+}

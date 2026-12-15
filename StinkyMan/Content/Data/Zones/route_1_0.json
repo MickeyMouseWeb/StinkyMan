@@ -1,0 +1,86 @@
+{
+  "Id": "route_1_0",
+  "Objects": [
+    {
+      "CatalogId": "dumpster-ouvert",
+      "X": 60,
+      "Y": 83,
+      "Width": 150,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "tas-dechets",
+      "X": 260,
+      "Y": 103,
+      "Width": 100,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "pneu",
+      "X": 400,
+      "Y": 115,
+      "Width": 60,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "pneu",
+      "X": 460,
+      "Y": 125,
+      "Width": 60,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "sacs",
+      "X": 150,
+      "Y": 338,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "sacs",
+      "X": 590,
+      "Y": 348,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "baril",
+      "X": 650,
+      "Y": 232,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 60,
+      "Y": 249,
+      "Width": 70,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    }
+  ],
+  "Obstacles": []
+}

@@ -1,0 +1,71 @@
+{
+  "Id": "fromagerie_egoutnord",
+  "Objects": [
+    {
+      "CatalogId": "pilier",
+      "X": 110,
+      "Y": 106,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 618,
+      "Y": 106,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 110,
+      "Y": 374,
+      "Width": 88,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 582,
+      "Y": 374,
+      "Width": 88,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "toile-sud",
+      "X": 330,
+      "Y": 388,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "egoutnord:toile-sud",
+      "Rotation": 0,
+      "Kind": "web",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

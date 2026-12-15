@@ -1,0 +1,84 @@
+{
+  "Id": "fromagerie_valves",
+  "Objects": [
+    {
+      "CatalogId": "vanne",
+      "X": 110,
+      "Y": 201,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "valves:vanne",
+      "Rotation": 0,
+      "Kind": "valve",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "vanne",
+      "X": 586,
+      "Y": 201,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tuyaux",
+      "X": 300,
+      "Y": 90,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tuyaux",
+      "X": 150,
+      "Y": 355,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "toile-est",
+      "X": 740,
+      "Y": 190,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "valves:mur-fragile",
+      "Rotation": 0,
+      "Kind": "web",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grille-fer-sud",
+      "X": 330,
+      "Y": 388,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "valves:grille-sud",
+      "Rotation": 0,
+      "Kind": "valvegate",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

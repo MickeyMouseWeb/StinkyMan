@@ -1,0 +1,76 @@
+{
+  "Id": "route_0_1",
+  "Objects": [
+    {
+      "CatalogId": "arbre-mort",
+      "X": 30,
+      "Y": 178,
+      "Width": 150,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "arbre-mort",
+      "X": 600,
+      "Y": 68,
+      "Width": 150,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "buisson-mort",
+      "X": 180,
+      "Y": 103,
+      "Width": 90,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "buisson-mort",
+      "X": 520,
+      "Y": 353,
+      "Width": 90,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "tas-dechets",
+      "X": 90,
+      "Y": 376,
+      "Width": 90,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "cloture",
+      "X": 590,
+      "Y": 393,
+      "Width": 150,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "baril",
+      "X": 250,
+      "Y": 355,
+      "Width": 38,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    }
+  ],
+  "Obstacles": []
+}

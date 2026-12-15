@@ -1,0 +1,97 @@
+{
+  "Id": "fromagerie_boss",
+  "Objects": [
+    {
+      "CatalogId": "pilier",
+      "X": 80,
+      "Y": 110,
+      "Width": 60,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 640,
+      "Y": 110,
+      "Width": 60,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 90,
+      "Y": 351,
+      "Width": 72,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 10,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 618,
+      "Y": 351,
+      "Width": 72,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -10,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 230,
+      "Y": 126,
+      "Width": 80,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 470,
+      "Y": 126,
+      "Width": 80,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grille-est",
+      "X": 740,
+      "Y": 190,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "boss:grille-est",
+      "Rotation": 0,
+      "Kind": "bossgate",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

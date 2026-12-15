@@ -1,0 +1,58 @@
+{
+  "Id": "ville_2_0",
+  "Objects": [
+    {
+      "CatalogId": "maison",
+      "X": 36,
+      "Y": 19,
+      "Width": 190,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "maison",
+      "X": 554,
+      "Y": 19,
+      "Width": 190,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "fontaine-verte",
+      "X": 330,
+      "Y": 216,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "statue-aspi",
+      "X": 354,
+      "Y": 104,
+      "Width": 72,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

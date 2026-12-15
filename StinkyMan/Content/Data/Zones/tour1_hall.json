@@ -1,0 +1,110 @@
+{
+  "Id": "tour1_hall",
+  "Objects": [
+    {
+      "CatalogId": "caisses",
+      "X": 70,
+      "Y": 107,
+      "Width": 68,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 642,
+      "Y": 107,
+      "Width": 68,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "lampadaire",
+      "X": 76,
+      "Y": 344,
+      "Width": 44,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "lampadaire",
+      "X": 660,
+      "Y": 344,
+      "Width": 44,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 196,
+      "Y": 328,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 530,
+      "Y": 328,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grille-fer-nord",
+      "X": 330,
+      "Y": 0,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": true,
+      "WorldId": "tour1:grille-carte",
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "camera",
+      "X": 540,
+      "Y": 118,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "tour1_hall:camera-e",
+      "Rotation": 0,
+      "Kind": "camera",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

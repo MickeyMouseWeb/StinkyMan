@@ -1,0 +1,66 @@
+{
+  "Id": "ruelle_1_0",
+  "Objects": [
+    {
+      "CatalogId": "poubelles",
+      "X": 124,
+      "Y": 87,
+      "Width": 72,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 228,
+      "Y": 75,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "boites",
+      "X": 640,
+      "Y": 101,
+      "Width": 62,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "baril",
+      "X": 552,
+      "Y": 243,
+      "Width": 38,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "dechets",
+      "X": 580,
+      "Y": 389,
+      "Width": 58,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "pneu",
+      "X": 168,
+      "Y": 386,
+      "Width": 48,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    }
+  ],
+  "Obstacles": []
+}

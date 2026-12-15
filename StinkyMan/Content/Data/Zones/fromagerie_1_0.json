@@ -1,0 +1,110 @@
+{
+  "Id": "fromagerie_1_0",
+  "Objects": [
+    {
+      "CatalogId": "cuve",
+      "X": 80,
+      "Y": 106,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "cuve",
+      "X": 590,
+      "Y": 106,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "cuve",
+      "X": 80,
+      "Y": 336,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "cuve",
+      "X": 590,
+      "Y": 336,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tuyaux",
+      "X": 215,
+      "Y": 78,
+      "Width": 100,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tuyaux",
+      "X": 465,
+      "Y": 78,
+      "Width": 100,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "toile-nord",
+      "X": 330,
+      "Y": 0,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "labo:toile-nord",
+      "Rotation": 0,
+      "Kind": "web",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grille-est",
+      "X": 740,
+      "Y": 190,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": true,
+      "WorldId": "labo:arene",
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

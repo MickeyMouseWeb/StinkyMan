@@ -1,0 +1,123 @@
+{
+  "Id": "tour_0_0",
+  "Objects": [
+    {
+      "CatalogId": "panneau",
+      "X": 76,
+      "Y": 364,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "panneau",
+      "X": 640,
+      "Y": 364,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 196,
+      "Y": 347,
+      "Width": 68,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 516,
+      "Y": 347,
+      "Width": 68,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grillage",
+      "X": 96,
+      "Y": 102,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grillage",
+      "X": 574,
+      "Y": 102,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "porte-bois",
+      "X": 348,
+      "Y": 126,
+      "Width": 84,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "tour:porte",
+      "Rotation": 0,
+      "Kind": "ladder",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "plaque-voyage",
+      "X": 348,
+      "Y": 342,
+      "Width": 84,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "plaque:tour",
+      "Rotation": 0,
+      "Kind": "plaque-voyage",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "camera",
+      "X": 186,
+      "Y": 118,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "tour_0_0:camera-o",
+      "Rotation": 0,
+      "Kind": "camera",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

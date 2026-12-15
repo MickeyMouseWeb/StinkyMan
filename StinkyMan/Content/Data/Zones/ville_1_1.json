@@ -1,0 +1,110 @@
+{
+  "Id": "ville_1_1",
+  "Objects": [
+    {
+      "CatalogId": "cone",
+      "X": 70,
+      "Y": 158,
+      "Width": 30,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "cone",
+      "X": 680,
+      "Y": 158,
+      "Width": 30,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "panneau",
+      "X": 640,
+      "Y": 364,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "mur-fissure-est",
+      "X": 600,
+      "Y": 66,
+      "Width": 34,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "ville:ruelle-mur",
+      "Rotation": 0,
+      "Kind": "cracked",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "mur-fissure-est",
+      "X": 600,
+      "Y": 193,
+      "Width": 34,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "ville:ruelle-mur",
+      "Rotation": 0,
+      "Kind": "cracked",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "mur-fissure-est",
+      "X": 600,
+      "Y": 320,
+      "Width": 34,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "ville:ruelle-mur",
+      "Rotation": 0,
+      "Kind": "cracked",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "camera",
+      "X": 186,
+      "Y": 118,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "ville_1_1:camera-o",
+      "Rotation": 0,
+      "Kind": "camera",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "dumpster-ferme",
+      "X": 120,
+      "Y": 361,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": "benne",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

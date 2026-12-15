@@ -1,0 +1,123 @@
+{
+  "Id": "egouts_entree",
+  "Objects": [
+    {
+      "CatalogId": "tuyaux",
+      "X": 70,
+      "Y": 52,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tuyaux",
+      "X": 590,
+      "Y": 52,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 84,
+      "Y": 232,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 8,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 612,
+      "Y": 232,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -8,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "baril",
+      "X": 190,
+      "Y": 352,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "baril",
+      "X": 550,
+      "Y": 352,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "echelle",
+      "X": 348,
+      "Y": 326,
+      "Width": 84,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "egouts:echelle-entree",
+      "Rotation": 0,
+      "Kind": "ladder",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "dechets",
+      "X": 120,
+      "Y": 399,
+      "Width": 76,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "dechets",
+      "X": 584,
+      "Y": 399,
+      "Width": 76,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -6,
+      "Kind": null,
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

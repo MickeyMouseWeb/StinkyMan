@@ -1,0 +1,97 @@
+{
+  "Id": "egouts_grandecle",
+  "Objects": [
+    {
+      "CatalogId": "coffre",
+      "X": 342,
+      "Y": 70,
+      "Width": 96,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "egouts:coffre-grandecle",
+      "Rotation": 0,
+      "Kind": "chest-egouts-bigkey",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 96,
+      "Y": 112,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 630,
+      "Y": 112,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "cuve",
+      "X": 110,
+      "Y": 353,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "cuve",
+      "X": 578,
+      "Y": 353,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 240,
+      "Y": 361,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 8,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 476,
+      "Y": 361,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -8,
+      "Kind": null,
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

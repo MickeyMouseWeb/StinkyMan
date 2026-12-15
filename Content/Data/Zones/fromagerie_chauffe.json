@@ -1,0 +1,84 @@
+{
+  "Id": "fromagerie_chauffe",
+  "Objects": [
+    {
+      "CatalogId": "four",
+      "X": 300,
+      "Y": 136,
+      "Width": 180,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "brasero",
+      "X": 108,
+      "Y": 278,
+      "Width": 104,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "chauffe:brasero-o",
+      "Rotation": 0,
+      "Kind": "brazier",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "brasero",
+      "X": 568,
+      "Y": 278,
+      "Width": 104,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "chauffe:brasero-e",
+      "Rotation": 0,
+      "Kind": "brazier",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 70,
+      "Y": 129,
+      "Width": 88,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 622,
+      "Y": 129,
+      "Width": 88,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grille-fer-sud",
+      "X": 330,
+      "Y": 388,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "chauffe:grille-sud",
+      "Rotation": 0,
+      "Kind": "braziergate",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

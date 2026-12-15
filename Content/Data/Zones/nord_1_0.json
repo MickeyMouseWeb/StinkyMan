@@ -1,0 +1,97 @@
+{
+  "Id": "nord_1_0",
+  "Objects": [
+    {
+      "CatalogId": "maison",
+      "X": 36,
+      "Y": 19,
+      "Width": 190,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "maison",
+      "X": 554,
+      "Y": 19,
+      "Width": 190,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "plaque-voyage",
+      "X": 348,
+      "Y": 342,
+      "Width": 84,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "plaque:nord",
+      "Rotation": 0,
+      "Kind": "plaque-voyage",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "etal",
+      "X": 120,
+      "Y": 344,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "etal",
+      "X": 540,
+      "Y": 344,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "cone",
+      "X": 250,
+      "Y": 292,
+      "Width": 30,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "cone",
+      "X": 500,
+      "Y": 292,
+      "Width": 30,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

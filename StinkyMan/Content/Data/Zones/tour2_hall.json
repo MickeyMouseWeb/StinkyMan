@@ -1,0 +1,110 @@
+{
+  "Id": "tour2_hall",
+  "Objects": [
+    {
+      "CatalogId": "lampadaire",
+      "X": 70,
+      "Y": 104,
+      "Width": 44,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "lampadaire",
+      "X": 666,
+      "Y": 104,
+      "Width": 44,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 76,
+      "Y": 328,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 650,
+      "Y": 328,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "panneau",
+      "X": 196,
+      "Y": 364,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "panneau",
+      "X": 520,
+      "Y": 364,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "camera",
+      "X": 186,
+      "Y": 118,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "tour2_hall:camera-o",
+      "Rotation": 0,
+      "Kind": "camera",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "camera",
+      "X": 540,
+      "Y": 118,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "tour2_hall:camera-e",
+      "Rotation": 0,
+      "Kind": "camera",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

@@ -1,0 +1,97 @@
+{
+  "Id": "fromagerie_antichambre",
+  "Objects": [
+    {
+      "CatalogId": "pilier",
+      "X": 110,
+      "Y": 150,
+      "Width": 60,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 610,
+      "Y": 150,
+      "Width": 60,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 110,
+      "Y": 325,
+      "Width": 60,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 610,
+      "Y": 325,
+      "Width": 60,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "statue-aspi",
+      "X": 215,
+      "Y": 103,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "statue-aspi",
+      "X": 481,
+      "Y": 103,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "porte-boss",
+      "X": 330,
+      "Y": 0,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "antichambre:porte-boss",
+      "Rotation": 0,
+      "Kind": "bigkeydoor",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

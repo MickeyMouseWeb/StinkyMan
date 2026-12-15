@@ -1,0 +1,84 @@
+{
+  "Id": "fromagerie_toiles",
+  "Objects": [
+    {
+      "CatalogId": "toile",
+      "X": 180,
+      "Y": 120,
+      "Width": 130,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "toiles:toile1",
+      "Rotation": 0,
+      "Kind": "web",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "toile",
+      "X": 470,
+      "Y": 230,
+      "Width": 130,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "toiles:toile2",
+      "Rotation": 0,
+      "Kind": "web",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 90,
+      "Y": 96,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 638,
+      "Y": 341,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "sacs-usine",
+      "X": 620,
+      "Y": 124,
+      "Width": 88,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "sacs-usine",
+      "X": 80,
+      "Y": 369,
+      "Width": 88,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -6,
+      "Kind": null,
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

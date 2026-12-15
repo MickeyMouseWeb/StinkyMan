@@ -1,0 +1,110 @@
+{
+  "Id": "tour1_securite",
+  "Objects": [
+    {
+      "CatalogId": "lampadaire",
+      "X": 70,
+      "Y": 104,
+      "Width": 44,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "lampadaire",
+      "X": 666,
+      "Y": 104,
+      "Width": 44,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 76,
+      "Y": 328,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 650,
+      "Y": 328,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "coffre",
+      "X": 342,
+      "Y": 144,
+      "Width": 96,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "tour1:coffre-cle",
+      "Rotation": 0,
+      "Kind": "chest-tour-key",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "camera",
+      "X": 186,
+      "Y": 118,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "tour1_securite:camera-o",
+      "Rotation": 0,
+      "Kind": "camera",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "camera",
+      "X": 540,
+      "Y": 118,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "tour1_securite:camera-e",
+      "Rotation": 0,
+      "Kind": "camera",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "dumpster-ferme",
+      "X": 568,
+      "Y": 361,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": "benne",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

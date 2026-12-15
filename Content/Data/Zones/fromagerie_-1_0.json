@@ -1,0 +1,110 @@
+{
+  "Id": "fromagerie_-1_0",
+  "Objects": [
+    {
+      "CatalogId": "pilier",
+      "X": 120,
+      "Y": 126,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 608,
+      "Y": 126,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 70,
+      "Y": 374,
+      "Width": 88,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 8,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "etagere",
+      "X": 630,
+      "Y": 349,
+      "Width": 96,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 250,
+      "Y": 217,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "fromagerie_-1_0:caisse1",
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": true
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 466,
+      "Y": 217,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "fromagerie_-1_0:caisse2",
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": true
+    },
+    {
+      "CatalogId": "grille-fer-nord",
+      "X": 330,
+      "Y": 0,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "cleanman:caisses-nord",
+      "Rotation": 0,
+      "Kind": "cleanmangate",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grille-fer-sud",
+      "X": 330,
+      "Y": 388,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "cleanman:caisses-sud",
+      "Rotation": 0,
+      "Kind": "cleanmangate",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

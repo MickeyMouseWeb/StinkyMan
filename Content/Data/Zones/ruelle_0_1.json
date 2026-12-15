@@ -1,0 +1,76 @@
+{
+  "Id": "ruelle_0_1",
+  "Objects": [
+    {
+      "CatalogId": "porte",
+      "X": 365,
+      "Y": -16,
+      "Width": 110,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "poubelles",
+      "X": 90,
+      "Y": 72,
+      "Width": 80,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "sacs",
+      "X": 540,
+      "Y": 77,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 640,
+      "Y": 48,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "baril",
+      "X": 140,
+      "Y": 252,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "dechets",
+      "X": 318,
+      "Y": 393,
+      "Width": 58,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "pneu",
+      "X": 638,
+      "Y": 386,
+      "Width": 48,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    }
+  ],
+  "Obstacles": []
+}

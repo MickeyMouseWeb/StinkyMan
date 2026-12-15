@@ -1,0 +1,97 @@
+{
+  "Id": "marais_1_0",
+  "Objects": [
+    {
+      "CatalogId": "tas-dechets",
+      "X": 76,
+      "Y": 367,
+      "Width": 90,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tas-dechets",
+      "X": 614,
+      "Y": 367,
+      "Width": 90,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "baril",
+      "X": 196,
+      "Y": 368,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "baril",
+      "X": 544,
+      "Y": 368,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "maison",
+      "X": 36,
+      "Y": 19,
+      "Width": 190,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "maison",
+      "X": 554,
+      "Y": 19,
+      "Width": 190,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "plaque-voyage",
+      "X": 348,
+      "Y": 342,
+      "Width": 84,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "plaque:marais",
+      "Rotation": 0,
+      "Kind": "plaque-voyage",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

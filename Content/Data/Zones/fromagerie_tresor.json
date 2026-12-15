@@ -1,0 +1,84 @@
+{
+  "Id": "fromagerie_tresor",
+  "Objects": [
+    {
+      "CatalogId": "comptoir",
+      "X": 330,
+      "Y": 248,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "coffre",
+      "X": 120,
+      "Y": 214,
+      "Width": 104,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "tresor:coffre",
+      "Rotation": 0,
+      "Kind": "chest-capsules",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 618,
+      "Y": 156,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "meules",
+      "X": 110,
+      "Y": 356,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "meules",
+      "X": 588,
+      "Y": 356,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "fromages-suspendus",
+      "X": 330,
+      "Y": 22,
+      "Width": 110,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

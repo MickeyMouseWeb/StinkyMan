@@ -1,0 +1,110 @@
+{
+  "Id": "egouts_plantes",
+  "Objects": [
+    {
+      "CatalogId": "pilier",
+      "X": 76,
+      "Y": 82,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 650,
+      "Y": 82,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "sacs",
+      "X": 120,
+      "Y": 367,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "sacs",
+      "X": 568,
+      "Y": 367,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -7,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "dalle-vitesse",
+      "X": 348,
+      "Y": 396,
+      "Width": 84,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "egouts:dalle-prop",
+      "Rotation": 0,
+      "Kind": "speedplate",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 230,
+      "Y": 106,
+      "Width": 80,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 8,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 470,
+      "Y": 106,
+      "Width": 80,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -8,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grille-fer-sud",
+      "X": 330,
+      "Y": 388,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "egouts:dalle-vitesse",
+      "Rotation": 0,
+      "Kind": "speedgate",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

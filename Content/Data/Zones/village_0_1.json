@@ -1,0 +1,66 @@
+{
+  "Id": "village_0_1",
+  "Objects": [
+    {
+      "CatalogId": "fontaine-verte",
+      "X": 300,
+      "Y": 197,
+      "Width": 190,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "tas-dechets",
+      "X": 60,
+      "Y": 143,
+      "Width": 100,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "tas-dechets",
+      "X": 620,
+      "Y": 143,
+      "Width": 100,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "baril",
+      "X": 150,
+      "Y": 352,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "sacs",
+      "X": 580,
+      "Y": 347,
+      "Width": 100,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "dechets",
+      "X": 90,
+      "Y": 402,
+      "Width": 80,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    }
+  ],
+  "Obstacles": []
+}

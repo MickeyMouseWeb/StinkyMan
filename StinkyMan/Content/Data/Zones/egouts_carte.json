@@ -1,0 +1,110 @@
+{
+  "Id": "egouts_carte",
+  "Objects": [
+    {
+      "CatalogId": "coffre",
+      "X": 342,
+      "Y": 70,
+      "Width": 96,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "egouts:coffre-carte",
+      "Rotation": 0,
+      "Kind": "chest-egouts-map",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "turbine",
+      "X": 618,
+      "Y": 96,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "egouts:turbine-prop",
+      "Rotation": 0,
+      "Kind": "turbine",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "echelle",
+      "X": 60,
+      "Y": 70,
+      "Width": 84,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "egouts:echelle-secret",
+      "Rotation": 0,
+      "Kind": "ladder",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "etagere",
+      "X": 180,
+      "Y": 74,
+      "Width": 96,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "etagere",
+      "X": 470,
+      "Y": 348,
+      "Width": 96,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 96,
+      "Y": 376,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 8,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 620,
+      "Y": 361,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -9,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grille-est",
+      "X": 740,
+      "Y": 190,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "egouts:turbine",
+      "Rotation": 0,
+      "Kind": "turbinegate",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

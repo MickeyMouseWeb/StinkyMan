@@ -1,0 +1,84 @@
+{
+  "Id": "ville_2_1",
+  "Objects": [
+    {
+      "CatalogId": "lampadaire",
+      "X": 70,
+      "Y": 104,
+      "Width": 44,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "lampadaire",
+      "X": 666,
+      "Y": 104,
+      "Width": 44,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "etal",
+      "X": 120,
+      "Y": 344,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "etal",
+      "X": 540,
+      "Y": 344,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "camera",
+      "X": 540,
+      "Y": 118,
+      "Width": 54,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "ville_2_1:camera-e",
+      "Rotation": 0,
+      "Kind": "camera",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "dumpster-ferme",
+      "X": 96,
+      "Y": 237,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": "benne",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

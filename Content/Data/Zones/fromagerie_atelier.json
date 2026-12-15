@@ -1,0 +1,110 @@
+{
+  "Id": "fromagerie_atelier",
+  "Objects": [
+    {
+      "CatalogId": "comptoir",
+      "X": 300,
+      "Y": 67,
+      "Width": 180,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 90,
+      "Y": 137,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "atelier:caisse1",
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": true
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 626,
+      "Y": 137,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "atelier:caisse2",
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": true
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 90,
+      "Y": 347,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "atelier:caisse3",
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": true
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 626,
+      "Y": 347,
+      "Width": 64,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "atelier:caisse4",
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": true
+    },
+    {
+      "CatalogId": "etagere",
+      "X": 60,
+      "Y": 79,
+      "Width": 96,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "etagere",
+      "X": 624,
+      "Y": 79,
+      "Width": 96,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grille-est",
+      "X": 740,
+      "Y": 190,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "atelier:raccourci",
+      "Rotation": 0,
+      "Kind": "combatgate",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

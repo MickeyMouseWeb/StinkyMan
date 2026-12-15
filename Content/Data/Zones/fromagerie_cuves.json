@@ -1,0 +1,110 @@
+{
+  "Id": "fromagerie_cuves",
+  "Objects": [
+    {
+      "CatalogId": "cuve",
+      "X": 90,
+      "Y": 161,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "cuve",
+      "X": 330,
+      "Y": 161,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "cuve",
+      "X": 570,
+      "Y": 161,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tuyaux",
+      "X": 150,
+      "Y": 75,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tuyaux",
+      "X": 520,
+      "Y": 75,
+      "Width": 110,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "levier",
+      "X": 130,
+      "Y": 361,
+      "Width": 56,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "cuves:levier",
+      "Rotation": 0,
+      "Kind": "lever",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "bloc-lourd",
+      "X": 560,
+      "Y": 368,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "cuves:bloc",
+      "Rotation": 0,
+      "Kind": "heavy",
+      "Pushable": true
+    },
+    {
+      "CatalogId": "grille-est",
+      "X": 740,
+      "Y": 190,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "cuves:grille-est",
+      "Rotation": 0,
+      "Kind": "levergate",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

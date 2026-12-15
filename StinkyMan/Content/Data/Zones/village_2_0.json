@@ -1,0 +1,82 @@
+{
+  "Id": "village_2_0",
+  "Objects": [
+    {
+      "CatalogId": "maison",
+      "X": 25,
+      "Y": -96,
+      "Width": 275,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "maison",
+      "X": 480,
+      "Y": -96,
+      "Width": 275,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "tas-dechets",
+      "X": 200,
+      "Y": 340,
+      "Width": 130,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "tas-dechets",
+      "X": 470,
+      "Y": 340,
+      "Width": 130,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "baril",
+      "X": 598,
+      "Y": 232,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "four",
+      "X": 344,
+      "Y": 360,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "village:four-bruno",
+      "Rotation": 0,
+      "Kind": "forge",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grille-est",
+      "X": 740,
+      "Y": 190,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "village:barricade-nord",
+      "Rotation": 0,
+      "Kind": "northgate",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

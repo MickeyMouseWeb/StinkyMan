@@ -1,0 +1,110 @@
+{
+  "Id": "egouts_galerie",
+  "Objects": [
+    {
+      "CatalogId": "coffre",
+      "X": 342,
+      "Y": 116,
+      "Width": 96,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "egouts:coffre-cle",
+      "Rotation": 0,
+      "Kind": "chest-egouts-key",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 90,
+      "Y": 101,
+      "Width": 68,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 10,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 622,
+      "Y": 101,
+      "Width": 68,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -10,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "sacs",
+      "X": 110,
+      "Y": 253,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "sacs",
+      "X": 578,
+      "Y": 253,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "baril",
+      "X": 230,
+      "Y": 376,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "baril",
+      "X": 510,
+      "Y": 376,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tuyaux",
+      "X": 330,
+      "Y": 346,
+      "Width": 120,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

@@ -1,0 +1,126 @@
+{
+  "Id": "route_0_0",
+  "Objects": [
+    {
+      "CatalogId": "arbre-mort",
+      "X": 40,
+      "Y": 46,
+      "Width": 140,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "arbre-mort",
+      "X": 600,
+      "Y": 46,
+      "Width": 140,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "cloture",
+      "X": 185,
+      "Y": 121,
+      "Width": 150,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "cloture",
+      "X": 445,
+      "Y": 121,
+      "Width": 150,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "tas-dechets",
+      "X": 210,
+      "Y": 142,
+      "Width": 90,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "tas-dechets",
+      "X": 480,
+      "Y": 142,
+      "Width": 90,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "cloture",
+      "X": 40,
+      "Y": 338,
+      "Width": 150,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "cloture",
+      "X": 590,
+      "Y": 338,
+      "Width": 150,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "arbre-mort",
+      "X": 90,
+      "Y": 333,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "buisson-mort",
+      "X": 620,
+      "Y": 363,
+      "Width": 90,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "tas-dechets",
+      "X": 230,
+      "Y": 376,
+      "Width": 90,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    },
+    {
+      "CatalogId": "baril",
+      "X": 520,
+      "Y": 365,
+      "Width": 38,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null
+    }
+  ],
+  "Obstacles": []
+}

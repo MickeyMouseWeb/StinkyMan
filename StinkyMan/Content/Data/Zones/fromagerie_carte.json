@@ -1,0 +1,84 @@
+{
+  "Id": "fromagerie_carte",
+  "Objects": [
+    {
+      "CatalogId": "coffre",
+      "X": 330,
+      "Y": 130,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "carte:coffre",
+      "Rotation": 0,
+      "Kind": "chest-map",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "etagere",
+      "X": 70,
+      "Y": 96,
+      "Width": 104,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "etagere",
+      "X": 606,
+      "Y": 96,
+      "Width": 104,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "bloc-lourd",
+      "X": 250,
+      "Y": 353,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "carte:bloc",
+      "Rotation": 0,
+      "Kind": "heavy",
+      "Pushable": true
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 590,
+      "Y": 368,
+      "Width": 88,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 9,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grille-est",
+      "X": 0,
+      "Y": 190,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "carte:grille-ouest",
+      "Rotation": 0,
+      "Kind": "plategate",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

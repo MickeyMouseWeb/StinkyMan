@@ -1,0 +1,97 @@
+{
+  "Id": "fromagerie_boussole",
+  "Objects": [
+    {
+      "CatalogId": "coffre",
+      "X": 330,
+      "Y": 140,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "boussole:coffre",
+      "Rotation": 0,
+      "Kind": "chest-compass",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 110,
+      "Y": 156,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "pilier",
+      "X": 618,
+      "Y": 156,
+      "Width": 52,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "meules",
+      "X": 100,
+      "Y": 356,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "meules",
+      "X": 588,
+      "Y": 356,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "toile",
+      "X": 120,
+      "Y": 60,
+      "Width": 90,
+      "Solid": false,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "toile",
+      "X": 570,
+      "Y": 60,
+      "Width": 90,
+      "Solid": false,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

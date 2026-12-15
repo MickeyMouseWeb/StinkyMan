@@ -1,0 +1,97 @@
+{
+  "Id": "egouts_valves",
+  "Objects": [
+    {
+      "CatalogId": "vanne",
+      "X": 96,
+      "Y": 69,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "egouts:valve-courant",
+      "Rotation": 0,
+      "Kind": "valve",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "coffre",
+      "X": 600,
+      "Y": 70,
+      "Width": 96,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "egouts:coffre-boussole",
+      "Rotation": 0,
+      "Kind": "chest-egouts-compass",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tuyaux",
+      "X": 330,
+      "Y": 42,
+      "Width": 120,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "cuve",
+      "X": 84,
+      "Y": 269,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "cuve",
+      "X": 604,
+      "Y": 269,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "baril",
+      "X": 230,
+      "Y": 376,
+      "Width": 40,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 470,
+      "Y": 376,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 5,
+      "Kind": null,
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}

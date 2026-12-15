@@ -1,0 +1,272 @@
+[
+  {
+    "id": "arbre-mort",
+    "texture": "prop-arbre-mort",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "baril",
+    "texture": "prop-baril",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "boites",
+    "texture": "prop-boites",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "buisson-mort",
+    "texture": "prop-buisson-mort",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "caisses",
+    "texture": "prop-caisses",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "caisses-paille",
+    "texture": "prop-caisses-paille",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "cloture",
+    "texture": "prop-cloture",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "comptoir",
+    "texture": "prop-comptoir",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "cone",
+    "texture": "prop-cone",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "cuve",
+    "texture": "prop-cuve",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "dechets",
+    "texture": "prop-dechets",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "dumpster-ferme",
+    "texture": "prop-dumpster-ferme",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "dumpster-ouvert",
+    "texture": "prop-dumpster-ouvert",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "etagere",
+    "texture": "prop-etagere",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "fromage",
+    "texture": "prop-fromage",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "fromages-suspendus",
+    "texture": "prop-fromages-suspendus",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "grillage",
+    "texture": "prop-grillage",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "grille-est",
+    "texture": "prop-grille-est",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "grille-fer",
+    "texture": "prop-grille-fer",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "meules",
+    "texture": "prop-meules",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "palette",
+    "texture": "prop-palette",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "pneu",
+    "texture": "prop-pneu",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "porte",
+    "texture": "prop-porte",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "poubelles",
+    "texture": "prop-poubelles",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "sacs",
+    "texture": "prop-sacs",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "sacs-usine",
+    "texture": "prop-sacs-usine",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "table-labo",
+    "texture": "prop-table-labo",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "table-labo-vide",
+    "texture": "prop-table-labo-vide",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "tas-dechets",
+    "texture": "prop-tas-dechets",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "tonneaux",
+    "texture": "prop-tonneaux",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "tuyaux",
+    "texture": "prop-tuyaux",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "vadrouille",
+    "texture": "prop-vadrouille",
+    "defaultWidth": 80,
+    "solid": true
+  },
+  {
+    "id": "etal",
+    "texture": "prop-etal",
+    "defaultWidth": 180,
+    "solid": true
+  },
+  {
+    "id": "maison",
+    "texture": "prop-maison",
+    "defaultWidth": 180,
+    "solid": true
+  },
+  {
+    "id": "fontaine-verte",
+    "texture": "prop-fontaine-verte",
+    "defaultWidth": 180,
+    "solid": true
+  },
+  {
+    "id": "caisses-sacs",
+    "texture": "prop-caisses-sacs",
+    "defaultWidth": 180,
+    "solid": true
+  },
+  {
+    "id": "grille-fer-nord",
+    "texture": "prop-grille-fer-nord",
+    "defaultWidth": 120,
+    "solid": true
+  },
+  {
+    "id": "grille-fer-sud",
+    "texture": "prop-grille-fer-sud",
+    "defaultWidth": 120,
+    "solid": true
+  },
+  {
+    "id": "toile-nord",
+    "texture": "prop-toile-nord",
+    "defaultWidth": 120,
+    "solid": true
+  },
+  {
+    "id": "toile-sud",
+    "texture": "prop-toile-sud",
+    "defaultWidth": 120,
+    "solid": true
+  },
+  {
+    "id": "toile-est",
+    "texture": "prop-toile-est",
+    "defaultWidth": 40,
+    "solid": true
+  },
+  {
+    "id": "plaque-voyage",
+    "texture": "prop-plaque-voyage",
+    "defaultWidth": 84,
+    "solid": false
+  },
+  {
+    "id": "turbine",
+    "texture": "prop-turbine",
+    "defaultWidth": 110,
+    "solid": true
+  },
+  {
+    "id": "echelle",
+    "texture": "prop-echelle",
+    "defaultWidth": 84,
+    "solid": false
+  },
+  {
+    "id": "dalle-vitesse",
+    "texture": "prop-dalle-vitesse",
+    "defaultWidth": 84,
+    "solid": false
+  }
+]

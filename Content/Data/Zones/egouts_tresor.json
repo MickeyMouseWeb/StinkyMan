@@ -1,0 +1,97 @@
+{
+  "Id": "egouts_tresor",
+  "Objects": [
+    {
+      "CatalogId": "plaque-voyage",
+      "X": 348,
+      "Y": 290,
+      "Width": 84,
+      "Solid": false,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": "plaque:tresor",
+      "Rotation": 0,
+      "Kind": "plaque-voyage",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "levier",
+      "X": 112,
+      "Y": 108,
+      "Width": 72,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "egouts:raccourci-levier",
+      "Rotation": 0,
+      "Kind": "lever",
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 590,
+      "Y": 111,
+      "Width": 68,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -9,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "tonneaux",
+      "X": 110,
+      "Y": 376,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 8,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "caisses",
+      "X": 602,
+      "Y": 355,
+      "Width": 68,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": -8,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "sacs",
+      "X": 230,
+      "Y": 367,
+      "Width": 92,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 6,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "grille-fer-sud",
+      "X": 330,
+      "Y": 388,
+      "Width": 120,
+      "Solid": true,
+      "BlocksFully": true,
+      "IsLockedGate": false,
+      "WorldId": "egouts:raccourci",
+      "Rotation": 0,
+      "Kind": "shortcutgate",
+      "Pushable": false
+    }
+  ],
+  "Obstacles": []
+}
