@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -42,6 +43,11 @@ namespace StinkyMan
         private readonly System.Collections.Generic.HashSet<string> announcedAchievements =
             new System.Collections.Generic.HashSet<string>();
         private readonly System.Random commentRng = new System.Random();
+        // Pensées de StinkyMan : étape suivie, pensée en attente (délai
+        // pour laisser passer dialogue/fanfare/bannière d'abord)
+        private int lastStage = -1;
+        private string pendingThought = null;
+        private float pendingThoughtTimer = 0f;
 
         public static readonly string StartRoomId = "ruelle_-1_0";
         private static readonly Vector2 StartPlayerPosition = new Vector2(92, 168);
@@ -73,14 +79,17 @@ namespace StinkyMan
 
         private void StartNewGame()
         {
+            currentRoom?.DisposeLoopingAudio();
             WorldState.Reset();
-            Quests.Reset(); Dungeon.Reset(); Egouts.Reset(); FastTravel.Reset(); Decharge.Reset(); Station.Reset(); Entrepot.Reset(); Tour.Reset();
+            Quests.Reset(); Dungeon.Reset(); Egouts.Reset(); FastTravel.Reset(); Decharge.Reset(); Station.Reset(); Entrepot.Reset(); Tour.Reset(); Equipment.Reset();
             Villagers.Reset();
             currentRoom = new Room(StartRoomId);
             Dungeon.CurrentRoom = StartRoomId;
             player = new Player(Assets.StinkyMan, StartPlayerPosition, GraphicsDevice, Assets.BurpSound);
             hud = new Hud(GraphicsDevice, Assets.GameFont);
             announcedAchievements.Clear();
+            lastStage = Quests.MainStage; // l'intro parle déjà, pas de pensée en double
+            pendingThought = null;
             state = GameState.Playing;
         }
 
@@ -90,8 +99,11 @@ namespace StinkyMan
             hud = new Hud(GraphicsDevice, Assets.GameFont);
             var loaded = SaveGame.Load(player);
             if (loaded == null) { StartNewGame(); return; }
+            currentRoom?.DisposeLoopingAudio();
+            Villagers.Reset();
             player.Position = loaded.Value.position;
             currentRoom = new Room(loaded.Value.roomId);
+            EnsureSafeSpawn();
             Dungeon.CurrentRoom = currentRoom.Id;
             if (Dungeon.IsDungeonRoom(currentRoom.Id)) Dungeon.Visited.Add(currentRoom.Id);
             if (Egouts.IsEgoutsRoom(currentRoom.Id)) Egouts.Visited.Add(currentRoom.Id);
@@ -102,6 +114,10 @@ namespace StinkyMan
             announcedAchievements.Clear();
             foreach (var ach in Completion.Achievements(player))
                 if (ach.unlocked) announcedAchievements.Add(ach.id);
+            // Reprise : StinkyMan se rappelle quoi faire, en pensée
+            lastStage = Quests.MainStage;
+            pendingThought = GameText.StageThought(Quests.MainStage);
+            pendingThoughtTimer = 1.5f;
             state = GameState.Playing;
         }
 
@@ -129,6 +145,8 @@ namespace StinkyMan
             // F1/F2 : outils de développement, absents de la Release testeur
             if (keys.IsKeyDown(Keys.F1) && prevKeys.IsKeyUp(Keys.F1)) debugOverlay = !debugOverlay;
             if (keys.IsKeyDown(Keys.F2) && prevKeys.IsKeyUp(Keys.F2) && state == GameState.Playing) zoneEditor.Toggle();
+            // F9 : capture de bug sans quitter la partie (image + note)
+            if (keys.IsKeyDown(Keys.F9) && prevKeys.IsKeyUp(Keys.F9)) pendingBugCapture = true;
 #endif
 
             if (state == GameState.Title)
@@ -144,15 +162,21 @@ namespace StinkyMan
             }
             else if (state == GameState.Paused)
             {
-                switch (pauseMenu.Update(gameTime, GetScaleMatrix()))
+                switch (pauseMenu.Update(gameTime, GetScaleMatrix(), player))
                 {
-                    case PauseMenu.Action.Resume: state = GameState.Playing; break;
+                    case PauseMenu.Action.Resume:
+                        // Un clic droit/molette fait dans le menu ne doit
+                        // pas utiliser/changer l'outil actif à la reprise
+                        player.SyncInputState();
+                        state = GameState.Playing;
+                        break;
                     case PauseMenu.Action.Save:
                         SaveGame.Save(currentRoom.Id, player);
                         pauseMenu.NotifySaved();
                         break;
                     case PauseMenu.Action.QuitGame: Exit(); break;
                     case PauseMenu.Action.TitleScreen:
+                        currentRoom?.StopLoopingAudio();
                         titleScreen.Reset();
                         state = GameState.Title;
                         break;
@@ -162,6 +186,7 @@ namespace StinkyMan
             {
                 if (keys.IsKeyDown(Keys.Escape) && prevKeys.IsKeyUp(Keys.Escape))
                 {
+                    currentRoom?.StopLoopingAudio();
                     pauseMenu.Reset();
                     state = GameState.Paused;
                     prevKeys = keys;
@@ -170,6 +195,7 @@ namespace StinkyMan
 
                 if (player.StinkMeter <= 0)
                 {
+                    currentRoom?.StopLoopingAudio();
                     if (gameOverScreen.Update(gameTime)) StartNewGame();
                     prevKeys = keys;
                     return;
@@ -195,7 +221,8 @@ namespace StinkyMan
                     base.Update(gameTime);
                     return;
                 }
-                Villagers.Update(gameTime);
+                if (!currentRoom.IsUiOrCutsceneBusy)
+                    Villagers.Update(gameTime, currentRoom.Id, player.Hitbox);
                 currentRoom.Update(gameTime, player);
                 hud.Update(gameTime, player);
 
@@ -204,6 +231,7 @@ namespace StinkyMan
                     fanfareTitle = currentRoom.FanfareTitle;
                     fanfareTexture = currentRoom.FanfareTexture;
                     fanfareTimer = 1.8f;
+                    currentRoom.StopLoopingAudio();
                     currentRoom.ClearFanfare();
                     SaveGame.Save(currentRoom.Id, player); // autosave item majeur
                 }
@@ -217,7 +245,7 @@ namespace StinkyMan
                 string id = currentRoom.Id;
                 MusicPlayer.Play(id.Contains("_boss") ? "boss"
                     : id.StartsWith("ruelle_") ? "ruelle"
-                    : id.StartsWith("fromagerie_") ? "fromagerie"
+                    : id.StartsWith("fromagerie_") || id == "cour_usine" ? "fromagerie"
                     : id.StartsWith("egouts_") ? "egouts"
                     : id.StartsWith("nord_") ? "nord"
                     : id.StartsWith("decharge_") ? "decharge"
@@ -230,7 +258,7 @@ namespace StinkyMan
 
                 // Répliques aléatoires de StinkyMan
                 idleCommentTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
-                if (idleCommentTimer <= 0f)
+                if (idleCommentTimer <= 0f && pendingThought == null && !hud.BubbleBusy)
                 {
                     idleCommentTimer = 28f + (float)commentRng.NextDouble() * 25f;
                     var lines = new System.Collections.Generic.List<string>(GameText.IdleComments);
@@ -243,12 +271,40 @@ namespace StinkyMan
                     hud.ShowObjective(currentRoom.ObjectiveToShow);
                     currentRoom.ClearObjective();
                 }
+                if (currentRoom.ThoughtToShow != null)
+                {
+                    hud.ShowThought(currentRoom.ThoughtToShow);
+                    currentRoom.ClearThought();
+                }
+
+                // Étape de quête changée : StinkyMan pense à voix haute
+                // ce qu'il doit faire (remplace le suivi HUD retiré)
+                if (Quests.MainStage != lastStage)
+                {
+                    if (lastStage >= 0)
+                    {
+                        pendingThought = GameText.StageThought(Quests.MainStage);
+                        pendingThoughtTimer = 2.2f;
+                    }
+                    lastStage = Quests.MainStage;
+                }
+                if (pendingThought != null)
+                {
+                    pendingThoughtTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+                    if (pendingThoughtTimer <= 0f)
+                    {
+                        hud.ShowThought(pendingThought);
+                        pendingThought = null;
+                    }
+                }
 
                 if (currentRoom.NextRoomToLoad != null)
                 {
-                    currentRoom.StopLoopingAudio();
+                    currentRoom.DisposeLoopingAudio();
+                    player.ExternalPull = Vector2.Zero;
                     player.Position = currentRoom.NextPlayerSpawn;
                     currentRoom = new Room(currentRoom.NextRoomToLoad);
+                    EnsureSafeSpawn();
                     Dungeon.CurrentRoom = currentRoom.Id;
                     if (Dungeon.IsDungeonRoom(currentRoom.Id)) Dungeon.Visited.Add(currentRoom.Id);
                     if (Egouts.IsEgoutsRoom(currentRoom.Id)) Egouts.Visited.Add(currentRoom.Id);
@@ -258,7 +314,7 @@ namespace StinkyMan
             if (Tour.IsTourRoom(currentRoom.Id)) Tour.Visited.Add(currentRoom.Id);
 
                     // Sortie du donjon : la quête principale reprend vers l'est
-                    if (currentRoom.Id == "route_0_0" && Quests.MainStage == 16)
+                    if (currentRoom.Id == "cour_usine" && Quests.MainStage == 16)
                         Quests.MainStage = 1;
                     // Commentaire de première visite + objectif village
                     if (currentRoom.Id.StartsWith("village_") && Quests.MainStage == 1)
@@ -272,14 +328,30 @@ namespace StinkyMan
                     if (currentRoom.Id == "tour2_entree" && Quests.MainStage == 42)
                         Quests.MainStage = 43;
 
-                    string commentId = "comment:" + currentRoom.Id;
-                    string comment = GameText.ZoneComment(currentRoom.Id);
-                    if (comment != null && !WorldState.CollectedObjects.Contains(commentId))
+                    // Pensée contextuelle de salle clé : une fois, sauf
+                    // l'atelier tant que le Rat Alpha vit sans gants
+                    string contextThought = GameText.ContextThought(currentRoom.Id);
+                    bool atelierRepeat = currentRoom.Id == "fromagerie_atelier"
+                        && !(Dungeon.HasGloves && Equipment.GlovesEquipped)
+                        && !WorldState.DefeatedEnemies.Contains("atelier:alpha");
+                    string thoughtId = "pensee:" + currentRoom.Id;
+                    if (contextThought != null &&
+                        (atelierRepeat || !WorldState.CollectedObjects.Contains(thoughtId)))
                     {
-                        WorldState.CollectedObjects.Add(commentId);
-                        hud.ShowComment(comment);
-                        if (currentRoom.Id == "route_0_0")
-                            hud.ShowObjective(GameText.ObjectiveVillage);
+                        WorldState.CollectedObjects.Add(thoughtId);
+                        hud.ShowThought(contextThought);
+                    }
+                    else
+                    {
+                        string commentId = "comment:" + currentRoom.Id;
+                        string comment = GameText.ZoneComment(currentRoom.Id);
+                        if (comment != null && !WorldState.CollectedObjects.Contains(commentId))
+                        {
+                            WorldState.CollectedObjects.Add(commentId);
+                            hud.ShowComment(comment);
+                            if (currentRoom.Id == "route_0_0")
+                                hud.ShowObjective(GameText.ObjectiveVillage);
+                        }
                     }
                 }
             }
@@ -336,6 +408,7 @@ namespace StinkyMan
                 new Vector2(bx + (bw - hs.X) / 2f, by + bh - 24), Color.White * 0.75f);
         }
 
+#if DEBUG
         private void DrawDebugOverlay()
         {
             foreach (var c in currentRoom.Colliders())
@@ -346,6 +419,53 @@ namespace StinkyMan
             _spriteBatch.DrawString(Assets.GameFont,
                 $"{currentRoom.Id}  ({(int)player.Position.X},{(int)player.Position.Y})",
                 new Vector2(8, 452), Color.Yellow);
+        }
+
+        private bool pendingBugCapture;
+
+        /// <summary>F9 : enregistre l'écran du jeu et le contexte dans Bugs/.</summary>
+        private void SaveBugCapture()
+        {
+            try
+            {
+                string dir = System.IO.Path.Combine(AppContext.BaseDirectory, "Bugs");
+                System.IO.Directory.CreateDirectory(dir);
+                string stamp = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss");
+                int w = GraphicsDevice.PresentationParameters.BackBufferWidth;
+                int h = GraphicsDevice.PresentationParameters.BackBufferHeight;
+                var data = new Color[w * h];
+                GraphicsDevice.GetBackBufferData(data);
+                using (var tex = new Texture2D(GraphicsDevice, w, h))
+                {
+                    tex.SetData(data);
+                    using var fs = System.IO.File.Create(System.IO.Path.Combine(dir, $"bug-{stamp}.png"));
+                    tex.SaveAsPng(fs, w, h);
+                }
+                string note = $"Salle : {currentRoom.Id}\nJoueur : {(int)player.Position.X},{(int)player.Position.Y}\n" +
+                    $"Quête étape : {Quests.MainStage}\nPuanteur : {player.StinkMeter}/{player.MaxStink}\n" +
+                    $"Heure : {DateTime.Now:yyyy-MM-dd HH:mm:ss}\n";
+                System.IO.File.WriteAllText(System.IO.Path.Combine(dir, $"bug-{stamp}.txt"), note);
+                hud.EnqueueBanner("Capture de bug enregistrée (F9)", Color.LimeGreen);
+            }
+            catch { hud.EnqueueBanner("Capture de bug impossible", Color.Red); }
+        }
+#endif
+
+        /// <summary>Filet de sécurité : jamais naître dans un mur/obstacle.</summary>
+        private void EnsureSafeSpawn()
+        {
+            var cols = currentRoom.Colliders();
+            if (!RoomHelper.IsBlocked(player.Hitbox, cols)) return;
+            Vector2 origin = player.Position;
+            for (int r = 12; r <= 180; r += 12)
+                for (int a = 0; a < 16; a++)
+                {
+                    double ang = a * System.Math.PI / 8;
+                    player.Position = origin + new Vector2(
+                        (float)(System.Math.Cos(ang) * r), (float)(System.Math.Sin(ang) * r));
+                    if (!RoomHelper.IsBlocked(player.Hitbox, cols)) return;
+                }
+            player.Position = new Vector2(358, 232);
         }
 
         protected override void Draw(GameTime gameTime)
@@ -371,6 +491,9 @@ namespace StinkyMan
             }
 
             _spriteBatch.End();
+#if DEBUG
+            if (pendingBugCapture) { pendingBugCapture = false; SaveBugCapture(); }
+#endif
             base.Draw(gameTime);
         }
     }

@@ -21,6 +21,14 @@ namespace StinkyMan.World
         public static void ResolveMovement(GameObject entity, Vector2 oldPos, List<Rectangle> colliders)
             => PhysicsSolver.Move(entity, oldPos, colliders);
 
+        /// <summary>Variante joueur : décor dur + hitbox PNJ « molles »
+        /// (bloquent seulement si le chevauchement empire, voir
+        /// PhysicsSolver) — un PNJ ne peut jamais coincer le joueur.</summary>
+        public static void ResolveMovement(GameObject entity, Vector2 oldPos,
+                                           List<Rectangle> colliders,
+                                           List<Rectangle> softColliders)
+            => PhysicsSolver.Move(entity, oldPos, colliders, softColliders);
+
         public static void UpdateEnemies(GameTime gameTime, List<Enemy> enemies, Player player, List<Rectangle> colliders, System.Action<Enemy> onDeath = null)
         {
             for (int i = enemies.Count - 1; i >= 0; i--)
@@ -56,7 +64,11 @@ namespace StinkyMan.World
                     continue;
                 }
 
+                // Contact : dégâts propres à l'espèce (boss 14-18), mais
+                // jamais pendant la fenêtre de vulnérabilité du boss
+                // (surchauffe/sonné/fatigué : SuppressContactDamage)
                 if (!enemies[i].IsSleeping && !enemies[i].IsStunnedByGrapple &&
+                    !enemies[i].SuppressContactDamage &&
                     !(enemies[i] is RatMeute meute && meute.Fleeing) &&
                     enemies[i].Hitbox.Intersects(player.Hitbox))
                 {
@@ -64,7 +76,8 @@ namespace StinkyMan.World
                     if (push == Vector2.Zero) push = new Vector2(1, 0);
                     push.Normalize();
                     enemies[i].Position += push * 6f;
-                    player.TakeDamage(10, enemies[i].Hitbox.Center.ToVector2());
+                    player.TakeDamage(enemies[i].ContactDamageAmount,
+                        enemies[i].Hitbox.Center.ToVector2());
                 }
             }
         }

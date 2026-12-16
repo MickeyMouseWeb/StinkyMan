@@ -18,6 +18,10 @@ namespace StinkyMan.Entities
         private Vector2 diveTarget;
         private readonly Random rng = new Random();
 
+        protected override float SenseRadius => 470f;
+        protected override float MemoryDuration => 3.5f;
+        protected override int AuraReaction => -1;
+
         public DroneCamera(Texture2D sheet, Vector2 pos, GraphicsDevice gd) : base(sheet, pos, gd)
         {
             Health = 70; Speed = 120f; Scale = 0.22f;
@@ -36,7 +40,10 @@ namespace StinkyMan.Entities
             switch (state)
             {
                 case State.Orbit:
-                    Vector2 orbit = anchor + new Vector2(
+                    // Mémoire : il scanne autour de la dernière odeur connue
+                    // (sous Aura, il cherche là où StinkyMan a disparu)
+                    Vector2 scanCenter = IsAlerted ? LastKnownPlayerPos : anchor;
+                    Vector2 orbit = scanCenter + new Vector2(
                         (float)Math.Cos(timer * 1.7f) * 86f,
                         (float)Math.Sin(timer * 2.3f) * 44f);
                     dir = orbit - Position;
@@ -47,6 +54,10 @@ namespace StinkyMan.Entities
                     break;
                 case State.Telegraph: // flash de visée : dasher ou Aura
                     dir = toPlayer;
+                    // Charge Roquefort frontale : l'optique sature, il décroche
+                    if (player.IsCharging && dist < 230f
+                        && Vector2.Dot(player.ChargeDir, DirTo(player.Position, Position)) > 0.6f)
+                    { state = State.Retreat; timer = 0f; break; }
                     Position += new Vector2((float)Math.Sin(timer * 50f) * 1.2f, 0);
                     if (timer > 0.55f)
                     {
@@ -89,7 +100,7 @@ namespace StinkyMan.Entities
             if (state == State.Telegraph)
                 spriteBatch.DrawString(Assets.GameFont, "!",
                     Position + new Vector2(20, -18), Color.Cyan);
-            // Œil rouge de détection d'odeur
+            // OEil rouge de détection d'odeur
             var hb = Hitbox;
             spriteBatch.Draw(Assets.Pixel, new Rectangle(hb.Center.X - 3, hb.Y - 26, 6, 6),
                 playerSeen ? Color.Red : new Color(120, 40, 40));
@@ -109,6 +120,12 @@ namespace StinkyMan.Entities
         private Vector2 facing = new Vector2(0, 1);
         public bool ShieldDown { get; private set; } = false;
         private readonly Random rng = new Random();
+
+        protected override float RotPushFactor => 0.25f;
+        public override int ContactDamageAmount => 13;
+        protected override float SenseRadius => 540f;
+        protected override float MemoryDuration => 4f;
+        protected override int AuraReaction => -1;
 
         public GardeElite(Texture2D sheet, Vector2 pos, GraphicsDevice gd) : base(sheet, pos, gd)
         {
@@ -134,12 +151,14 @@ namespace StinkyMan.Entities
                 cloud.IsActive = false;
                 if (ShieldDown || IsStunnedByGrapple || fromBehind)
                 {
-                    Health -= cloud.Damage;
+                    // Fenêtre x0,45 : bouclier arraché ne veut pas dire
+                    // mort en 1 s de rot collé devant (rafales en retour)
+                    Health -= ScaledRotDamage(cloud, 0.45f);
                     hitFlashTimer = 0.18f;
                     OnHurt();
-                    if (Health <= 0) { IsActive = false; GameSounds.EnemyDie?.Play(); break; }
+                    if (Health <= 0) { IsActive = false; GameSounds.PlayEnemyDie(GetType().Name); break; }
                 }
-                else GameSounds.EnemyHit?.Play(0.5f, 0.8f, 0f);
+                else GameSounds.PlayEnemyHit(GetType().Name);
             }
         }
 
@@ -147,11 +166,20 @@ namespace StinkyMan.Entities
         {
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             timer += dt; burstTimer -= dt;
-            Vector2 toPlayer = player.Position - Position;
-            float dist = toPlayer.Length();
-            if (dist > 0) toPlayer.Normalize();
+            // Sous Aura, il fait face à la dernière odeur connue :
+            // son dos (et son bouclier) se contournent enfin
+            bool hidden = PlayerHiddenByAura(player);
+            Vector2 target = hidden ? LastKnownPlayerPos : player.Position;
+            Vector2 toPlayer = target - Position;
+            float dist = Vector2.Distance(Position, player.Position);
+            if (toPlayer.Length() > 0) toPlayer.Normalize();
             facing = toPlayer;
             bool enraged = Health < 60;
+            if (IsAlerted && UpdateDodge(dt, player, 245f, enraged ? 1.2f : 1.7f))
+            {
+                Animate(gameTime, facing, 90);
+                return;
+            }
             float speed = Speed * (enraged ? 1.45f : 1f);
             Vector2 perp = new Vector2(-toPlayer.Y, toPlayer.X);
             Vector2 move = dist > 210f ? toPlayer
@@ -169,9 +197,13 @@ namespace StinkyMan.Entities
                 if (burstGap <= 0f)
                 {
                     burstGap = 0.16f; burstLeft--;
-                    Vector2 aim = player.Hitbox.Center.ToVector2() - Hitbox.Center.ToVector2();
-                    if (aim != Vector2.Zero) aim.Normalize();
-                    float spread = (float)(rng.NextDouble() - 0.5) * 0.14f;
+                    // Visée anticipée ; sous Aura, tir sur la mémoire, dispersé
+                    Vector2 aimPoint = hidden
+                        ? LastKnownPlayerPos + new Vector2(24, 30)
+                        : PredictedPlayerPos(0.3f) + new Vector2(24, 30);
+                    Vector2 aim = DirTo(Hitbox.Center.ToVector2(), aimPoint);
+                    float spread = (float)(rng.NextDouble() - 0.5)
+                        * (hidden ? 0.45f : 0.14f);
                     float a = (float)Math.Atan2(aim.Y, aim.X) + spread;
                     Projectiles.Add(new EnemyProjectile(projectileTexture,
                         Hitbox.Center.ToVector2(),
@@ -180,7 +212,7 @@ namespace StinkyMan.Entities
                     GameSounds.CleanManShoot?.Play(0.55f, 0.2f, 0f);
                 }
             }
-            else if (burstTimer <= 0f && dist < 460f)
+            else if (burstTimer <= 0f && dist < 460f && IsAlerted)
             {
                 burstLeft = enraged ? 5 : 3;
                 burstGap = 0f;
@@ -199,9 +231,7 @@ namespace StinkyMan.Entities
         {
             base.Draw(spriteBatch);
             if (!IsActive || ShieldDown) return;
-            var hb = Hitbox;
-            spriteBatch.Draw(Assets.Pixel, new Rectangle(hb.X - 5, hb.Y - 42, hb.Width + 10, 15),
-                new Color(140, 175, 205));
+            DrawShieldPlate(spriteBatch, Hitbox.Y - 50, new Color(140, 175, 205));
         }
     }
 
@@ -213,6 +243,13 @@ namespace StinkyMan.Entities
         private float timer = 0f;
         private float aimAngle = MathHelper.PiOver2;
         public bool Reloading => timer > 2.9f;
+
+        protected override float RotPushFactor => 0.1f;
+        public override int ContactDamageAmount => 12;
+        public override bool SuppressContactDamage => Reloading;
+        protected override float SenseRadius => 560f;
+        protected override float MemoryDuration => 3f;
+        protected override int AuraReaction => -1;
 
         public TourelleAerosol(Texture2D sheet, Vector2 pos, GraphicsDevice gd) : base(sheet, pos, gd)
         {
@@ -227,11 +264,12 @@ namespace StinkyMan.Entities
                 if (!cloud.IsActive || !cloud.IsOffensive || !cloud.Hitbox.Intersects(Hitbox))
                     continue;
                 cloud.IsActive = false;
-                Health -= (Reloading || IsStunnedByGrapple) ? cloud.Damage
-                    : Math.Max(1, cloud.Damage / 4);
+                // Recharge = fenêtre x0,5 ; blindée sinon x0,06
+                Health -= ScaledRotDamage(cloud,
+                    (Reloading || IsStunnedByGrapple) ? 0.5f : 0.06f);
                 hitFlashTimer = 0.18f;
                 OnHurt();
-                if (Health <= 0) { IsActive = false; GameSounds.EnemyDie?.Play(); break; }
+                if (Health <= 0) { IsActive = false; GameSounds.PlayEnemyDie(GetType().Name); break; }
             }
         }
 
@@ -239,11 +277,22 @@ namespace StinkyMan.Entities
         {
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             timer += dt;
-            Vector2 toPlayer = player.Hitbox.Center.ToVector2() - Hitbox.Center.ToVector2();
-            float want = (float)Math.Atan2(toPlayer.Y, toPlayer.X);
+            bool hidden = PlayerHiddenByAura(player);
+            float dist = Vector2.Distance(Position, player.Position);
+            // Visée anticipée lente ; sous Aura, elle cherche l'odeur de
+            // benne en balayant, et ne tire qu'à bout portant
+            Vector2 aimPoint = hidden
+                ? LastKnownPlayerPos
+                : PredictedPlayerPos(0.28f);
+            Vector2 toPlayer = aimPoint + new Vector2(24, 30)
+                - Hitbox.Center.ToVector2();
+            float want = hidden && !IsAlerted
+                ? aimAngle + (float)Math.Sin(timer * 0.9f) * 0.8f * dt
+                : (float)Math.Atan2(toPlayer.Y, toPlayer.X);
             float diff = MathHelper.WrapAngle(want - aimAngle);
             aimAngle += MathHelper.Clamp(diff, -1.1f * dt, 1.1f * dt); // visée lente : on la contourne
-            if (timer >= 2.9f && timer - dt < 2.9f)
+            bool canFire = IsAlerted && dist < 490f && (!hidden || dist < 175f);
+            if (timer >= 2.9f && timer - dt < 2.9f && canFire)
             {
                 for (int i = -2; i <= 2; i++)
                 {
@@ -297,6 +346,17 @@ namespace StinkyMan.Entities
         private bool summoned = false;
         public int Phase => Health > MaxHealth * 2 / 3 ? 1 : Health > MaxHealth / 3 ? 2 : 3;
         public bool IsStunned => state == State.Stunned || IsStunnedByGrapple;
+        private int lastPhase = 1;
+
+        protected override float SenseRadius => 1000f;
+        protected override int AuraReaction => -1;
+        protected override float RotPushFactor => 0.2f;
+        public override int ContactDamageAmount => 14;
+        public override bool SuppressContactDamage => IsStunned;
+        // Nuage de parfum protecteur : le rot glisse dessus (x0,10).
+        // Sonnée (mur, recoiffage de phase, grappin) = fenêtre x0,34.
+        protected override float RotDamageMultiplier(StinkyCloud cloud) =>
+            IsStunned ? 0.34f : 0.10f;
 
         public ParfumGirlBoss(Texture2D sheet, Vector2 pos, GraphicsDevice gd) : base(sheet, pos, gd)
         {
@@ -332,9 +392,19 @@ namespace StinkyMan.Entities
             Vector2 toPlayer = player.Position - Position;
             float dist = toPlayer.Length();
             if (dist > 0) toPlayer.Normalize();
+            if (CheckPhaseChange(Phase, ref lastPhase) && state != State.Stunned)
+            {
+                state = State.Stunned; // elle se recoiffe : fenêtre honnête
+                timer = 1.5f;
+                GameSounds.ParfumGirlEw?.Play();
+            }
             switch (state)
             {
                 case State.Stalk:
+                    // Danseuse : esquive les rots en phases 1-2, plus en
+                    // phase 3 où la rage remplace la grâce
+                    if (Phase < 3 && UpdateDodge(dt, player, 270f, 1.6f))
+                        break;
                     if (Phase >= 2 && !summoned && timer > 2.5f)
                     { summoned = true; WantsSummon = true; }
                     Vector2 perp = new Vector2(-toPlayer.Y, toPlayer.X);
@@ -350,8 +420,13 @@ namespace StinkyMan.Entities
                 case State.Spray:
                     if (timer > 0.4f)
                     {
-                        if (Phase == 2) SprayFan(toPlayer, 9, MathHelper.TwoPi * 0.92f, 205f);
-                        else SprayFan(toPlayer, Phase == 3 ? 7 : 5, 0.95f, 250f);
+                        // Sous Aura, elle vaporise l'odeur de benne, pas StinkyMan
+                        Vector2 sprayDir = PlayerHiddenByAura(player)
+                            ? DirTo(Position, LastKnownPlayerPos) : toPlayer;
+                        if (sprayDir == Vector2.Zero) sprayDir = toPlayer;
+                        if (Phase == 2) SprayFan(sprayDir, 9, MathHelper.TwoPi * 0.92f, 205f);
+                        else SprayFan(sprayDir, Phase == 3 ? 7 : 5,
+                            player.IsAuraActive ? 1.5f : 0.95f, 250f);
                         sprayTimer = Phase == 3 ? 1.8f : 2.5f;
                         state = State.Stalk; timer = 0f;
                     }
@@ -430,6 +505,13 @@ namespace StinkyMan.Entities
         private bool summoned = false;
         public int Phase => Health > MaxHealth * 2 / 3 ? 1 : Health > MaxHealth / 3 ? 2 : 3;
         public bool IsStunned => state == State.Stunned || IsStunnedByGrapple;
+        private int lastPhase = 1;
+
+        protected override float SenseRadius => 1000f;
+        protected override int AuraReaction => -1;
+        protected override float RotPushFactor => 0.1f;
+        public override int ContactDamageAmount => 18;
+        public override bool SuppressContactDamage => IsStunned;
 
         public BaronVonEauDeCologne(Texture2D sheet, Vector2 pos, GraphicsDevice gd) : base(sheet, pos, gd)
         {
@@ -460,15 +542,30 @@ namespace StinkyMan.Entities
                 if (toPlayer.Length() > 0) toPlayer.Normalize();
                 bool fromBehind = Vector2.Dot(facing, toPlayer) < -0.25f;
                 cloud.IsActive = false;
-                if (ShieldDown || IsStunned || fromBehind || Phase >= 2)
+                // Coca aspiré par le mécha pendant l'aspiration : le filtre
+                // royal se bouche, le Baron se sonne (fenêtre plein dégâts)
+                if (state == State.Vacuum && cloud.Style == CloudStyle.SodaBubbles)
                 {
-                    Health -= (ShieldDown || IsStunned || fromBehind) ? cloud.Damage
-                        : Math.Max(1, cloud.Damage / 3);
+                    state = State.Stunned;
+                    timer = 0f;
+                    Health -= ScaledRotDamage(cloud, 0.28f);
                     hitFlashTimer = 0.18f;
                     OnHurt();
-                    if (Health <= 0) { IsActive = false; GameSounds.EnemyDie?.Play(); break; }
+                    if (Health <= 0) { IsActive = false; GameSounds.PlayEnemyDie(GetType().Name); break; }
+                    continue;
                 }
-                else GameSounds.EnemyHit?.Play(0.5f, 0.8f, 0f);
+                if (ShieldDown || IsStunned || fromBehind || Phase >= 2)
+                {
+                    // Bouclier arraché/sonné/dos = fenêtre x0,28 ; de face
+                    // phases 2-3 = chip x0,04 ; phase 1 de face = clang.
+                    // Aspirer de face expose au contact 18.
+                    Health -= ScaledRotDamage(cloud,
+                        (ShieldDown || IsStunned || fromBehind) ? 0.28f : 0.04f);
+                    hitFlashTimer = 0.18f;
+                    OnHurt();
+                    if (Health <= 0) { IsActive = false; GameSounds.PlayEnemyDie(GetType().Name); break; }
+                }
+                else GameSounds.PlayEnemyHit(GetType().Name);
             }
         }
 
@@ -479,10 +576,20 @@ namespace StinkyMan.Entities
             Vector2 toPlayer = player.Position - Position;
             float dist = toPlayer.Length();
             if (dist > 0) toPlayer.Normalize();
+            if (CheckPhaseChange(Phase, ref lastPhase) && state != State.Stunned)
+            {
+                state = State.Stunned; // le mécha recalibre : fenêtre honnête
+                timer = 1.6f;
+                GameSounds.PlayEnemyHit(GetType().Name);
+            }
             switch (state)
             {
                 case State.Stalk:
-                    facing = toPlayer;
+                    // Sous Aura, le mécha fait face à la dernière odeur :
+                    // le dos du Baron devient enfin accessible
+                    facing = PlayerHiddenByAura(player)
+                        ? DirTo(Position, LastKnownPlayerPos) : toPlayer;
+                    if (facing == Vector2.Zero) facing = toPlayer;
                     if (dist > 190f) Position += toPlayer * Speed * dt;
                     if (Phase >= 2 && !summoned && timer > 3f)
                     { summoned = true; WantsSummon = true; }
@@ -497,8 +604,14 @@ namespace StinkyMan.Entities
                     break;
                 case State.Vacuum: // aspiration du mécha : dash/grappin pour fuir
                     facing = toPlayer;
-                    if (dist > 100f && dist < 420f)
-                        player.Position -= toPlayer * 96f * dt;
+                    // Aura : prise de moitié ; coca : court-circuit (voir
+                    // dégâts). Un obstacle solide coupe l'aspiration,
+                    // comme pour l'Aspirateur Géant.
+                    if (dist > 100f && dist < 450f
+                        && !LineBlocked(Hitbox.Center.ToVector2(),
+                            player.Hitbox.Center.ToVector2()))
+                        player.ExternalPull -= toPlayer
+                            * (player.IsAuraActive ? 70f : 150f);
                     if (timer > 1.6f) { state = State.Telegraph; timer = 0f; }
                     break;
                 case State.Rain: // pluie aérosol en éventail tournant
@@ -533,7 +646,7 @@ namespace StinkyMan.Entities
                     if (hitWall || timer > 1f)
                     {
                         state = hitWall ? State.Stunned : State.Stalk; timer = 0f;
-                        if (hitWall) GameSounds.EnemyHit?.Play(1f, -0.6f, 0f);
+                        if (hitWall) GameSounds.PlayEnemyHit(GetType().Name);
                     }
                     break;
                 case State.Crouch:
@@ -547,7 +660,7 @@ namespace StinkyMan.Entities
                     if (t >= 1f)
                     {
                         state = State.Stunned; timer = 0f;
-                        GameSounds.EnemyHit?.Play(1f, -0.7f, 0f);
+                        GameSounds.PlayEnemyHit(GetType().Name);
                         if (Vector2.Distance(player.Position, Position) < 140f)
                             player.TakeDamage(18, Position);
                         for (int i = 0; i < 12; i++)
@@ -590,8 +703,7 @@ namespace StinkyMan.Entities
             if (!IsActive) return;
             var hb = Hitbox;
             if (!ShieldDown)
-                spriteBatch.Draw(Assets.Pixel, new Rectangle(hb.X - 12, hb.Y - 78, hb.Width + 24, 20),
-                    new Color(210, 180, 110));
+                DrawShieldPlate(spriteBatch, hb.Y - 86, new Color(210, 180, 110));
             if (state == State.Vacuum)
                 spriteBatch.DrawString(Assets.GameFont, "ASPIRATION !",
                     Position + new Vector2(30, -28), Color.Cyan);

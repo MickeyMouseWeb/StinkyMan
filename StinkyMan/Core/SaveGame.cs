@@ -81,6 +81,16 @@ namespace StinkyMan.Core
                 "tourCompass=" + Tour.HasCompass,
                 "tourBigKey=" + Tour.HasBigKey,
                 "tourVisited=" + string.Join(";", Tour.Visited),
+                "hasBoots=" + Equipment.HasBoots,
+                "hasAmulet=" + Equipment.HasAmulet,
+                "glovesEquipped=" + Equipment.GlovesEquipped,
+                "pelleEquipped=" + Equipment.PelleEquipped,
+                "bootsEquipped=" + Equipment.BootsEquipped,
+                "amuletEquipped=" + Equipment.AmuletEquipped,
+                // Cinématiques d'histoire vues (une fois par événement).
+                // Champ toujours écrit, même vide : son absence signale
+                // une ancienne sauvegarde (déduction au chargement).
+                "cutscenes=" + string.Join(";", WorldState.SeenCutscenes),
             };
             // Écriture atomique (jalon 8) : fichier temporaire puis
             // remplacement, l'ancienne sauvegarde devient le .bak.
@@ -121,11 +131,12 @@ namespace StinkyMan.Core
                 string roomId = Game1.StartRoomId;
                 float x = 92, y = 168;
                 int questVersion = 1;
+                bool sawCutscenesKey = false;
                 WorldState.Reset();
                 Quests.Reset();
                 Dungeon.Reset();
                 Egouts.Reset();
-                FastTravel.Reset(); Decharge.Reset(); Station.Reset(); Entrepot.Reset(); Tour.Reset();
+                FastTravel.Reset(); Decharge.Reset(); Station.Reset(); Entrepot.Reset(); Tour.Reset(); Equipment.Reset();
                 var inv = System.Globalization.CultureInfo.InvariantCulture;
                 float F(string v, float dflt) =>
                     float.TryParse(v, System.Globalization.NumberStyles.Float, inv, out float f) ? f : dflt;
@@ -198,6 +209,16 @@ namespace StinkyMan.Core
                         case "tourCompass": Tour.HasCompass = B(value); break;
                         case "tourBigKey": Tour.HasBigKey = B(value); break;
                         case "tourVisited": AddAll(Tour.Visited, value); break;
+                        case "hasBoots": Equipment.HasBoots = B(value); break;
+                        case "hasAmulet": Equipment.HasAmulet = B(value); break;
+                        case "glovesEquipped": Equipment.GlovesEquipped = B(value); break;
+                        case "pelleEquipped": Equipment.PelleEquipped = B(value); break;
+                        case "bootsEquipped": Equipment.BootsEquipped = B(value); break;
+                        case "amuletEquipped": Equipment.AmuletEquipped = B(value); break;
+                        case "cutscenes":
+                            sawCutscenesKey = true;
+                            AddAll(WorldState.SeenCutscenes, value);
+                            break;
                     }
                 }
 
@@ -227,6 +248,12 @@ namespace StinkyMan.Core
                         : roomId.StartsWith("village_") ? 2 : 1;
                     Quests.FliesKilled = 0;
                 }
+
+                // Ancienne sauvegarde sans champ cutscenes= : déduire
+                // les scènes déjà vécues de la progression pour ne pas
+                // rejouer le passé (compatibilité, aucun soft-lock).
+                if (!sawCutscenesKey)
+                    StoryCutscenes.InferSeenFromProgress(player, roomId);
 
                 return (roomId, new Vector2(x, y));
             }

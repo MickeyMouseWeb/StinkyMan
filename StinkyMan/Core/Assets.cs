@@ -19,9 +19,20 @@ namespace StinkyMan.Core
         public static Texture2D StinkyMan { get; private set; }
         public static Texture2D ParfumGirl { get; private set; }
         public static Texture2D VacuumBot { get; private set; }
+        public static Texture2D VacuumBotMk2 { get; private set; }
+        public static Texture2D TourelleAerosol { get; private set; }
+        public static Texture2D CompactorX { get; private set; }
+        public static Texture2D DroneCamera { get; private set; }
+        public static Texture2D Ferrailleur { get; private set; }
+        public static Texture2D GardeElite { get; private set; }
+        public static Texture2D BaronCologne { get; private set; }
         public static Texture2D CleanMan { get; private set; }
         public static Texture2D KeyIcon { get; private set; }
         public static Texture2D Rat { get; private set; }
+        public static Texture2D RatFromage { get; private set; }
+        public static Texture2D RatBlinde { get; private set; }
+        public static Texture2D RatAlpha { get; private set; }
+        public static Texture2D RoiRat { get; private set; }
         public static Texture2D Mouche { get; private set; }
         public static Texture2D ChauveSouris { get; private set; }
         public static Texture2D AraigneeCrasse { get; private set; }
@@ -49,7 +60,7 @@ namespace StinkyMan.Core
             "ruelle_-1_0", "ruelle_0_0", "ruelle_1_0", "ruelle_1_1", "ruelle_0_1",
             "fromagerie_0_0", "fromagerie_0_-1", "fromagerie_1_0", "fromagerie_-1_0", "fromagerie_-1_-1", "fromagerie_2_0", "fromagerie_0_1",
             "fromagerie_atelier", "fromagerie_cuves", "fromagerie_gaz", "fromagerie_chauffe", "fromagerie_boussole", "fromagerie_toiles", "fromagerie_mouches", "fromagerie_carte", "fromagerie_garde", "fromagerie_valves", "fromagerie_secret", "fromagerie_egouts", "fromagerie_egoutnord", "fromagerie_antichambre", "fromagerie_cleboss", "fromagerie_boss", "fromagerie_tresor",
-            "route_0_0", "route_1_0", "route_0_1", "route_1_1", "village_0_0", "village_1_0", "village_0_1", "village_1_1", "village_2_0",
+            "cour_usine", "route_0_0", "route_1_0", "route_0_1", "route_1_1", "village_0_0", "village_1_0", "village_0_1", "village_1_1", "village_2_0",
             "egouts_entree", "egouts_hall", "egouts_galerie", "egouts_carte", "egouts_valves", "egouts_plantes", "egouts_dash", "egouts_fosse", "egouts_grandecle", "egouts_antichambre", "egouts_boss", "egouts_tresor", "egouts_secret_coeur", "egouts_secret_croute",
             "nord_0_0", "nord_1_0", "nord_1_1", "nord_2_0",
             "decharge_entree", "decharge_hall", "decharge_aimants", "decharge_secret_croute", "decharge_carte", "decharge_blocs", "decharge_fosse", "decharge_grappin", "decharge_secret_coeur", "decharge_grandecle", "decharge_antichambre", "decharge_boss", "decharge_tresor",
@@ -77,6 +88,9 @@ namespace StinkyMan.Core
             "poteau-grappin", "bloc-metal", "mur-fissure-nord", "mur-fissure-sud", "mur-fissure-est",
             "bombe-camembert", "pelle", "aimant", "etiquette",
             "camera", "generateur", "badge", "aura", "lampadaire", "panneau",
+            "icone-gants", "icone-pet", "icone-charge", "icone-grappin", "icone-carte",
+            "icone-boussole", "icone-grande-cle", "icone-cle", "icone-coeur",
+            "icone-fragment-coeur", "icone-croute", "icone-bottes", "icone-amulette", "icone-haleine",
         };
 
         public static void Load(ContentManager content, GraphicsDevice gd)
@@ -97,9 +111,20 @@ namespace StinkyMan.Core
             StinkyMan = content.Load<Texture2D>("stinkyMan");
             ParfumGirl = content.Load<Texture2D>("parfumGirl");
             VacuumBot = content.Load<Texture2D>("vacuumbot");
+            VacuumBotMk2 = content.Load<Texture2D>("vacuumbotMk2");
+            TourelleAerosol = content.Load<Texture2D>("tourelleAerosol");
+            CompactorX = content.Load<Texture2D>("compactorX");
+            DroneCamera = content.Load<Texture2D>("droneCamera");
+            Ferrailleur = content.Load<Texture2D>("ferrailleur");
+            GardeElite = content.Load<Texture2D>("gardeElite");
+            BaronCologne = content.Load<Texture2D>("baronCologne");
             CleanMan = content.Load<Texture2D>("cleanMan");
             KeyIcon = TextureFactory.CreateKeyTexture(gd);
             Rat = content.Load<Texture2D>("rat");
+            RatFromage = content.Load<Texture2D>("ratFromage");
+            RatBlinde = content.Load<Texture2D>("ratBlinde");
+            RatAlpha = content.Load<Texture2D>("ratAlpha");
+            RoiRat = content.Load<Texture2D>("roiRat");
             Mouche = content.Load<Texture2D>("mouche");
             ChauveSouris = content.Load<Texture2D>("chauveSouris");
             AraigneeCrasse = content.Load<Texture2D>("araigneeCrasse");
@@ -110,14 +135,11 @@ namespace StinkyMan.Core
             Capsule = content.Load<Texture2D>("capsule");
             Pnj = content.Load<Texture2D>("pnj");
             CadreMurs = content.Load<Texture2D>("cadre-murs");
-            foreach (string id in new[] { "marchand", "margot", "fermier", "forgeron" })
+            // Une feuille 4x4 propre par PNJ humain (vendeuse/concierge/
+            // gedeon/savant : variantes recolorées, tools/fix_pnj_sheets.py)
+            foreach (string id in new[] { "marchand", "margot", "fermier", "forgeron",
+                                          "gedeon", "savant", "concierge", "vendeuse" })
                 pnjSheets[id] = content.Load<Texture2D>("pnj-" + id);
-            // Jalon 6 : Gédéon le chiffonnier et le savant fou réutilisent des feuilles existantes
-            pnjSheets["gedeon"] = pnjSheets["fermier"];
-            pnjSheets["savant"] = pnjSheets["marchand"];
-            // Jalon 7 : concierge et vendeuse du centre-ville, feuilles existantes
-            pnjSheets["concierge"] = pnjSheets["margot"];
-            pnjSheets["vendeuse"] = pnjSheets["marchand"];
             BurpSound = content.Load<SoundEffect>("burp");
             GameFont = content.Load<SpriteFont>("GameFont");
         }

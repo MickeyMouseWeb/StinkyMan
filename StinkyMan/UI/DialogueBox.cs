@@ -20,6 +20,7 @@ namespace StinkyMan.UI
         private readonly Queue<(string speaker, string text)> lines = new Queue<(string, string)>();
         private string currentSpeaker = "";
         private string currentText = "";
+        private string wrappedText = ""; // pré-découpé : aucun saut de mot
         private float charTimer = 0f;
         private int visibleChars = 0;
         private float blinkTimer = 0f;
@@ -33,8 +34,16 @@ namespace StinkyMan.UI
 
         public void Enqueue(string speaker, string text)
         {
+            bool starting = currentText.Length == 0 && lines.Count == 0;
             lines.Enqueue((speaker, text));
             if (currentText.Length == 0) NextLine();
+            if (starting)
+            {
+                // Touche/clic encore maintenu à l'ouverture : ne pas
+                // sauter la première ligne
+                prevKeys = Keyboard.GetState();
+                prevMouse = Mouse.GetState();
+            }
         }
 
         private void NextLine()
@@ -43,10 +52,15 @@ namespace StinkyMan.UI
             {
                 currentSpeaker = "";
                 currentText = "";
+                wrappedText = "";
                 return;
             }
 
             (currentSpeaker, currentText) = lines.Dequeue();
+            // Découpage calculé une fois sur le texte complet : pendant
+            // la frappe, chaque mot reste sur sa ligne finale
+            wrappedText = WrapText(currentText,
+                Game1.VirtualWidth - PanelMargin * 2 - 28);
             visibleChars = 0;
             charTimer = 0f;
         }
@@ -106,9 +120,9 @@ namespace StinkyMan.UI
                 new Vector2(panelX + 14, panelY + 8),
                 new Color(130, 245, 70));
 
-            // Texte visible, découpé en lignes qui tiennent dans le panneau
-            string visible = currentText.Substring(0, visibleChars);
-            string wrapped = WrapText(visible, panelW - 28);
+            // Texte visible : préfixe du texte pré-découpé
+            string wrapped = wrappedText.Substring(0,
+                System.Math.Min(visibleChars, wrappedText.Length));
             spriteBatch.DrawString(
                 Assets.GameFont,
                 wrapped,

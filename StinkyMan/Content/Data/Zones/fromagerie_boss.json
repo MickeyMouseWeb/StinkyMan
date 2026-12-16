@@ -91,6 +91,32 @@
       "Rotation": 0,
       "Kind": "bossgate",
       "Pushable": false
+    },
+    {
+      "CatalogId": "meules",
+      "X": 208,
+      "Y": 238,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
+    },
+    {
+      "CatalogId": "meules",
+      "X": 488,
+      "Y": 238,
+      "Width": 84,
+      "Solid": true,
+      "BlocksFully": false,
+      "IsLockedGate": false,
+      "WorldId": null,
+      "Rotation": 0,
+      "Kind": null,
+      "Pushable": false
     }
   ],
   "Obstacles": []

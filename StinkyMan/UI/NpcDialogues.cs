@@ -25,7 +25,7 @@ namespace StinkyMan.UI
                                           : "Hello to you too. Looking for work. Or food. Or a bath, but let's not exaggerate."));
                         lines.Add((npc.Name, fr ? "Écoute, déchet ambulant : la décharge à l'ouest grouille de mouches grosses comme des poulets. Tue-m'en 6, je te paie 20 capsules. Et reste loin de ma boutique."
                                                  : "Listen, walking garbage: the dump west swarms with chicken-sized flies. Kill 6, I pay 20 caps. And stay away from my shop."));
-                        lines.Add((S, fr ? "Des mouches. Mes fans. Ça va me briser le cœur. D'accord."
+                        lines.Add((S, fr ? "Des mouches. Mes fans. Ça va me briser le coeur. D'accord."
                                           : "Flies. My fans. This will break my heart. Deal."));
                     }
                     else if (Quests.MainStage == 3)
@@ -35,14 +35,16 @@ namespace StinkyMan.UI
                         lines.Add((S, fr ? "Ton neveu devait sentir bon. Erreur fatale."
                                           : "Your nephew must have smelled nice. Fatal mistake."));
                     }
-                    else if (Quests.MainStage == 4)
+                    else if (Quests.MainStage == 4
+                        || (Quests.MainStage == 3
+                            && Quests.FliesKilled >= Quests.FliesGoal))
                     {
                         Quests.MainStage = 5;
                         player.Capsules += 20;
-                        lines.Add((npc.Name, fr ? "Et pendant que tu y étais, la fosse septique du village a débordé ! Ça pue jusqu'ici. Enfin... plus que d'habitude. Va voir au sud, déchet héroïque."
-                                                 : "And while you were at it, the village septic tank overflowed! It stinks all the way here. Well... more than usual. Check the south, heroic garbage."));
                         lines.Add((npc.Name, fr ? "Incroyable ! Tu les as eues ! Voici tes 20 capsules. Et... un conseil : un certain CleanMan pose des questions sur toi."
                                                  : "Incredible! You got them! Here are your 20 caps. And... a warning: a certain CleanMan is asking about you."));
+                        lines.Add((npc.Name, fr ? "Et pendant que tu y étais, la fosse septique du village a débordé ! Ça pue jusqu'ici. Enfin... plus que d'habitude. Va voir au sud, déchet héroïque."
+                                                 : "And while you were at it, the village septic tank overflowed! It stinks all the way here. Well... more than usual. Check the south, heroic garbage."));
                         lines.Add((S, fr ? "Qu'il vienne. J'ai mangé son fromage, je peux manger son ego."
                                           : "Let him come. I ate his cheese, I can eat his ego."));
                     }
@@ -175,8 +177,8 @@ namespace StinkyMan.UI
                                                  : "That label! The Gamma Brie comes from the sunken purification station, east. Their detergent foam still ferments there."));
                         lines.Add((S, fr ? "Donc mon rot a une adresse. Je vais lui rendre visite."
                                           : "So my burp has an address. I'll pay it a visit."));
-                        lines.Add((npc.Name, fr ? "Méfie-toi de l'acide : les vannes baissent le niveau. Et une charge sismique briserait les murs fissurés..."
-                                                 : "Beware the acid: valves lower the level. And a seismic charge would break cracked walls..."));
+                        lines.Add((npc.Name, fr ? "Méfie-toi de l'acide : les vannes baissent le niveau. Et des bottes sismiques briseraient les murs fissurés..."
+                                                 : "Beware the acid: valves lower the level. And seismic boots would break cracked walls..."));
                     }
                     else
                     {
@@ -201,8 +203,8 @@ namespace StinkyMan.UI
                     }
                     if (Quests.MainStage >= 28)
                     {
-                        lines.Add((npc.Name, fr ? "La forge est chaude, mon petit puant. Pelle de chantier, pelle dorée de compost, bombes, fromage : choisis, et dégage ton odeur de mon enclume."
-                                                 : "The forge is hot. Work shovel, golden compost shovel, bombs, cheese: choose, and get your smell off my anvil."));
+                        lines.Add((npc.Name, fr ? "La forge est chaude, mon petit puant. Pelle de chantier, pelle dorée de compost, bombes : choisis, et dégage ton odeur de mon enclume."
+                                                 : "The forge is hot. Work shovel, golden compost shovel, bombs: choose, and get your smell off my anvil."));
                         break;
                     }
                     lines.Add((npc.Name, fr ? "Je forge des épées, des armures... et depuis que t'es arrivé, des pinces à nez. Devine pourquoi, tas de fumier."

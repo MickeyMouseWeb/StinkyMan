@@ -54,16 +54,16 @@
       "Pushable": false
     },
     {
-      "CatalogId": "toile-sud",
+      "CatalogId": "grille-fer-sud",
       "X": 330,
       "Y": 388,
       "Width": 120,
       "Solid": true,
       "BlocksFully": true,
       "IsLockedGate": false,
-      "WorldId": "egoutnord:toile-sud",
+      "WorldId": "valves:grille-sud",
       "Rotation": 0,
-      "Kind": "web",
+      "Kind": "valvegate",
       "Pushable": false
     }
   ],

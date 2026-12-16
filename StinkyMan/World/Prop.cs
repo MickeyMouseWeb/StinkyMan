@@ -59,6 +59,13 @@ namespace StinkyMan.World
             Width = width;
         }
 
+        /// <summary>Décors plats au sol : pas d'ombre portée 3D, ils sont
+        /// déjà dans le plan du sol (plaques, dalle, débris, toile).</summary>
+        public bool CastShadow => Kind != "plate"
+            && SpriteName != "plaque-voyage" && SpriteName != "plaque-switch"
+            && SpriteName != "dalle-vitesse" && SpriteName != "dechets"
+            && SpriteName != "toile";
+
         public void Draw(SpriteBatch spriteBatch)
         {
             if (Invisible) return;
@@ -66,12 +73,15 @@ namespace StinkyMan.World
             float cx = Position.X + w / 2f;
             float baseY = BaseY;
 
-            // 1) Halo d'occlusion : le sol s'assombrit autour de la base
-            DrawEllipse(spriteBatch, cx, baseY - h * 0.04f, w * 0.62f, h * 0.16f, Color.Black * 0.34f);
-            // 2) Ombre à la forme de la base
-            DrawEllipse(spriteBatch, cx, baseY - h * 0.02f, w * 0.50f, h * 0.11f, Color.Black * 0.55f);
-            // 3) Ligne de contact sombre exactement sous la base
-            DrawEllipse(spriteBatch, cx, baseY, w * 0.44f, h * 0.06f, Color.Black * 0.82f);
+            if (CastShadow)
+            {
+                // 1) Halo d'occlusion : le sol s'assombrit autour de la base
+                DrawEllipse(spriteBatch, cx, baseY - h * 0.04f, w * 0.62f, h * 0.16f, Color.Black * 0.34f);
+                // 2) Ombre à la forme de la base
+                DrawEllipse(spriteBatch, cx, baseY - h * 0.02f, w * 0.50f, h * 0.11f, Color.Black * 0.55f);
+                // 3) Ligne de contact sombre exactement sous la base
+                DrawEllipse(spriteBatch, cx, baseY, w * 0.44f, h * 0.06f, Color.Black * 0.82f);
+            }
 
             if (Rotation == 0f)
                 spriteBatch.Draw(Texture, new Rectangle((int)Position.X, (int)Position.Y, w, h), Color.White);
