@@ -120,7 +120,7 @@
     },
     {
       "CatalogId": "bloc-metal",
-      "X": 170,
+      "X": 176,
       "Y": 236,
       "Width": 64,
       "Solid": true,
@@ -133,7 +133,7 @@
     },
     {
       "CatalogId": "bloc-metal",
-      "X": 546,
+      "X": 540,
       "Y": 236,
       "Width": 64,
       "Solid": true,

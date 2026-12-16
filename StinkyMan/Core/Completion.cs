@@ -9,12 +9,12 @@ namespace StinkyMan.Core
     /// Jalon 8 : complétion 100 % et succès, entièrement dérivés de l'état
     /// existant (aucun champ de sauvegarde nouveau, compatible anciennes
     /// parties). Points : succès d'histoire/pouvoirs/boss (1 chacun) +
-    /// chaque croûte, plaque découverte, cœur et salle secrète visitée.
+    /// chaque croûte, plaque découverte, coeur et salle secrète visitée.
     /// Totaux vérifiés par tests/test_jalon8.py contre les vraies données.
     /// </summary>
     public static class Completion
     {
-        public const int CroutesTotal = 12;   // 4 croûtes = +1 cœur, 3 paliers
+        public const int CroutesTotal = 12;   // 4 croûtes = +1 coeur, 3 paliers
         public const int PlaquesTotal = 12;   // FastTravel.Plaques
         public const int CoeursTotal = 13;    // StinkHeart dans Rooms.cs
         public const int SecretsTotal = 10;   // salles secrètes ci-dessous
@@ -77,7 +77,7 @@ namespace StinkyMan.Core
                 ("voyage", "Voyage rapide", FastTravel.Unlocked),
                 ("grappin", "Grappin-liane", p.HasGrapple),
                 ("compactor", "Compactor-X écrasé", Def("decharge:compactor")),
-                ("charge", "Charge Roquefort", p.HasCharge),
+                ("charge", "Bottes Roquefort", p.HasCharge),
                 ("bombes", "Bombes Camembert", p.HasBombes),
                 ("hydre", "Hydre de mousse dissoute", Def("station:hydre")),
                 ("aura", "Aura de poubelle", p.HasAura),
@@ -87,11 +87,11 @@ namespace StinkyMan.Core
                 ("pelle-doree", "Pelle dorée de compost", p.PelleLevel >= 3),
                 ("croutes12", "12 croûtes de fromage", p.Croutes >= CroutesTotal),
                 ("plaques12", "12 plaques de voyage", FastTravel.Discovered.Count >= PlaquesTotal),
-                ("coeurs13", "13 cœurs de puanteur", CoeursCollected >= CoeursTotal),
+                ("coeurs13", "13 coeurs de puanteur", CoeursCollected >= CoeursTotal),
             };
         }
 
-        // Points d'histoire : les 17 premiers succès (croûtes/plaques/cœurs
+        // Points d'histoire : les 17 premiers succès (croûtes/plaques/coeurs
         // sont comptés à l'unité ci-dessous, pas en double).
         private const int StoryAchievements = 17;
 

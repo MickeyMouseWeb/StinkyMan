@@ -1,9 +1,16 @@
-using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Content;
 
 namespace StinkyMan.Core
 {
+    /// <summary>
+    /// Tous les sons sont des fichiers audio dans Content (WAV générés
+    /// hors-ligne, chantier C). Aucune synthèse à l'exécution : si un asset
+    /// manque, le son est simplement absent (null) au lieu d'être fabriqué
+    /// en C#. Chaque action, chaque famille d'ennemi et chaque boss a son
+    /// propre fichier.
+    /// </summary>
     public static class GameSounds
     {
         public static SoundEffect KeyPickup { get; private set; }
@@ -20,101 +27,131 @@ namespace StinkyMan.Core
         public static SoundEffect ParfumGirlEw { get; private set; }
         public static SoundEffect VacuumMove { get; private set; }
         public static SoundEffect VacuumSuck { get; private set; }
+        /// <summary>Aspiration puissante de l'Aspirateur Géant (boss).</summary>
+        public static SoundEffect BossVacuumSuck { get; private set; }
+        /// <summary>Moteur qui surchauffe / s'étouffe (fenêtre du boss).</summary>
+        public static SoundEffect BossOverheat { get; private set; }
         public static SoundEffect CleanManShoot { get; private set; }
         public static SoundEffect CleanManHurt { get; private set; }
         public static SoundEffect DashFart { get; private set; }
+        public static SoundEffect ChargeRoar { get; private set; }
+        public static SoundEffect SodaFizz { get; private set; }
+        public static SoundEffect EquipClick { get; private set; }
+        // Poussée lourde (Michael 2026-12-15) : frottement bois vs métal,
+        // grognement d'effort, petit pet d'effort.
+        public static SoundEffect PushScrapeWood { get; private set; }
+        public static SoundEffect PushScrapeMetal { get; private set; }
+        public static SoundEffect PushGrunt { get; private set; }
+        public static SoundEffect PushFart { get; private set; }
+        // Plaques de pression : mécanisme enfoncé / relâché / grille liée.
+        public static SoundEffect PlatePress { get; private set; }
+        public static SoundEffect PlateRelease { get; private set; }
+        public static SoundEffect PlateGateOpen { get; private set; }
+
+        // Sons distincts par famille d'ennemi et par boss :
+        // hit<Nom>.wav / die<Nom>.wav dans Content.
+        private static readonly Dictionary<string, SoundEffect> hitByFamily =
+            new Dictionary<string, SoundEffect>();
+        private static readonly Dictionary<string, SoundEffect> dieByFamily =
+            new Dictionary<string, SoundEffect>();
+
+        // Nom de classe C# de l'ennemi -> famille sonore.
+        private static readonly Dictionary<string, string> familyOf =
+            new Dictionary<string, string>
+            {
+                { "Rat", "Rat" }, { "RatBlinde", "Rat" },
+                { "Mouche", "Mouche" }, { "MoucheGeante", "Mouche" }, { "Essaim", "Mouche" },
+                { "ChauveSouris", "ChauveSouris" },
+                { "AraigneeCrasse", "Araignee" },
+                { "FromageVivant", "Fromage" },
+                { "PlanteCarnivore", "Plante" },
+                { "BlobMousse", "Blob" },
+                { "VacuumBot", "Vacuum" }, { "VacuumMK2", "Vacuum" },
+                { "ParfumGirl", "Parfum" },
+                { "Ferrailleur", "Ferrailleur" },
+                { "GardeElite", "Garde" },
+                { "DroneCamera", "Drone" },
+                { "TourelleAerosol", "Tourelle" },
+                // Boss : voix propres, plus graves et plus longues.
+                { "BossVacuum", "BossVacuum" },
+                { "RoiRatGouttiere", "RoiRat" },
+                { "HydreMousse", "Hydre" },
+                { "BlobGeant", "BlobGeant" },
+                { "CompactorX", "Compactor" },
+                { "ParfumGirlBoss", "ParfumBoss" },
+                { "BaronVonEauDeCologne", "Baron" },
+            };
 
         public static void Load(ContentManager content)
         {
-            KeyPickup = LoadOrFallback(content, "keyPickup", () => CreateTone(new[] { 880f, 1320f }, 0.07f, 0.5f, false));
-            GateOpen = LoadOrFallback(content, "gateOpen", () => CreateTone(new[] { 220f, 165f, 290f }, 0.09f, 0.6f, true));
-            DoorOpen = LoadOrFallback(content, "doorOpen", () => CreateTone(new[] { 180f, 240f }, 0.08f, 0.5f, true));
-            PowerUnlock = LoadOrFallback(content, "powerUnlock", () => CreateTone(new[] { 440f, 554f, 659f, 880f }, 0.11f, 0.6f, false));
-            PlayerHurt = LoadOrFallback(content, "playerHurt", () => CreateTone(new[] { 240f, 150f, 95f }, 0.08f, 0.65f, true));
-            Footstep = LoadOrFallback(content, "footstep", () => CreateNoise(0.045f, 0.25f));
-            MenuClick = CreateTone(new[] { 330f, 262f }, 0.06f, 0.10f, false); // doux, bas, discret
+            KeyPickup = LoadOrNull(content, "keyPickup");
+            GateOpen = LoadOrNull(content, "gateOpen");
+            DoorOpen = LoadOrNull(content, "doorOpen");
+            PowerUnlock = LoadOrNull(content, "powerUnlock");
+            PlayerHurt = LoadOrNull(content, "playerHurt");
+            Footstep = LoadOrNull(content, "footstep");
+            MenuClick = LoadOrNull(content, "menuClick");
 
-            EnemyHit = LoadOrFallback(content, "enemyHit", () => CreateTone(new[] { 300f, 420f }, 0.04f, 0.45f, true));
-            EnemyDie = LoadOrFallback(content, "enemyDie", () => CreateTone(new[] { 380f, 260f, 140f, 70f }, 0.07f, 0.6f, true));
-            ParfumSpray = LoadOrFallback(content, "parfumSpray", () => CreateNoise(0.22f, 0.5f));
-            ParfumGirlEw = LoadOrFallback(content, "parfumGirlEw", () => CreateTone(new[] { 620f, 480f, 340f }, 0.08f, 0.55f, false));
-            VacuumMove = LoadOrFallback(content, "vacuumMove", () => CreateTone(new[] { 85f, 92f }, 0.09f, 0.28f, true));
-            VacuumSuck = LoadOrFallback(content, "vacuumSuck", () => CreateTone(new[] { 110f, 145f, 180f }, 0.06f, 0.5f, true));
-            CleanManShoot = LoadOrFallback(content, "cleanManShoot", () => CreateTone(new[] { 520f, 780f, 390f }, 0.05f, 0.5f, false));
-            CleanManHurt = LoadOrFallback(content, "cleanManHurt", () => CreateTone(new[] { 190f, 130f }, 0.08f, 0.6f, true));
-            DashFart = CreateFart(); // pet propulsif : bruit filtré descendant, gratuit et fier
+            EnemyHit = LoadOrNull(content, "enemyHit");
+            EnemyDie = LoadOrNull(content, "enemyDie");
+            ParfumSpray = LoadOrNull(content, "parfumSpray");
+            ParfumGirlEw = LoadOrNull(content, "parfumGirlEw");
+            VacuumMove = LoadOrNull(content, "vacuumMove");
+            VacuumSuck = LoadOrNull(content, "vacuumSuck");
+            BossVacuumSuck = LoadOrNull(content, "bossVacuumSuck");
+            BossOverheat = LoadOrNull(content, "bossOverheat");
+            CleanManShoot = LoadOrNull(content, "cleanManShoot");
+            CleanManHurt = LoadOrNull(content, "cleanManHurt");
+            DashFart = LoadOrNull(content, "dashFart");
+            ChargeRoar = LoadOrNull(content, "chargeRoar");
+            SodaFizz = LoadOrNull(content, "sodaFizz");
+            EquipClick = LoadOrNull(content, "equipClick");
+            PushScrapeWood = LoadOrNull(content, "pushScrapeWood");
+            PushScrapeMetal = LoadOrNull(content, "pushScrapeMetal");
+            PushGrunt = LoadOrNull(content, "pushGrunt");
+            PushFart = LoadOrNull(content, "pushFart");
+            PlatePress = LoadOrNull(content, "platePress");
+            PlateRelease = LoadOrNull(content, "plateRelease");
+            PlateGateOpen = LoadOrNull(content, "plateGateOpen");
+
+            foreach (string family in new HashSet<string>(familyOf.Values))
+            {
+                hitByFamily[family] = LoadOrNull(content, "hit" + family);
+                dieByFamily[family] = LoadOrNull(content, "die" + family);
+            }
+
+            // La musique par zone est aussi en fichiers (music-<theme>.wav) ;
+            // MusicPlayer n'a pas accès au ContentManager autrement.
+            MusicPlayer.Load(content);
         }
 
-        private static SoundEffect LoadOrFallback(ContentManager content, string assetName, Func<SoundEffect> fallback)
+        /// <summary>Son de coup propre à l'ennemi (repli : EnemyHit générique).</summary>
+        public static SoundEffect HitFor(string enemyTypeName)
+        {
+            if (enemyTypeName != null
+                && familyOf.TryGetValue(enemyTypeName, out string family)
+                && hitByFamily.TryGetValue(family, out SoundEffect s) && s != null)
+                return s;
+            return EnemyHit;
+        }
+
+        /// <summary>Son de mort propre à l'ennemi (repli : EnemyDie générique).</summary>
+        public static SoundEffect DieFor(string enemyTypeName)
+        {
+            if (enemyTypeName != null
+                && familyOf.TryGetValue(enemyTypeName, out string family)
+                && dieByFamily.TryGetValue(family, out SoundEffect s) && s != null)
+                return s;
+            return EnemyDie;
+        }
+
+        public static void PlayEnemyHit(string enemyTypeName) => HitFor(enemyTypeName)?.Play();
+        public static void PlayEnemyDie(string enemyTypeName) => DieFor(enemyTypeName)?.Play();
+
+        private static SoundEffect LoadOrNull(ContentManager content, string assetName)
         {
             try { return content.Load<SoundEffect>(assetName); }
-            catch { return fallback(); }
-        }
-
-        private static SoundEffect CreateTone(float[] freqs, float noteDuration, float volume, bool squareWave)
-        {
-            int sampleRate = 22050;
-            int samplesPerNote = (int)(sampleRate * noteDuration);
-            byte[] buffer = new byte[samplesPerNote * freqs.Length * 2];
-
-            for (int n = 0; n < freqs.Length; n++)
-            {
-                for (int i = 0; i < samplesPerNote; i++)
-                {
-                    float t = (float)i / sampleRate;
-                    float env = 1f - ((float)i / samplesPerNote);
-                    double wave = Math.Sin(2.0 * Math.PI * freqs[n] * t);
-                    if (squareWave) wave = wave >= 0 ? 1.0 : -1.0;
-
-                    short sample = (short)(wave * env * volume * short.MaxValue);
-                    int idx = (n * samplesPerNote + i) * 2;
-                    buffer[idx] = (byte)(sample & 0xFF);
-                    buffer[idx + 1] = (byte)((sample >> 8) & 0xFF);
-                }
-            }
-            return new SoundEffect(buffer, sampleRate, AudioChannels.Mono);
-        }
-
-        private static SoundEffect CreateFart()
-        {
-            int sampleRate = 22050;
-            int total = (int)(sampleRate * 0.32f);
-            byte[] buffer = new byte[total * 2];
-            Random rng = new Random(42);
-            double last = 0, phase = 0;
-            for (int i = 0; i < total; i++)
-            {
-                float p = (float)i / total;
-                double freq = 130 - 75 * p; // descente glorieuse
-                phase += 2 * Math.PI * freq / sampleRate;
-                double buzz = Math.Sin(phase) > 0 ? 0.55 : -0.55;
-                last = (last + (rng.NextDouble() * 2 - 1) * 0.6) * 0.72;
-                double env = Math.Sin(Math.PI * Math.Min(1f, p * 1.15f));
-                short v = (short)((buzz * 0.5 + last * 0.8) * env * 0.75 * short.MaxValue);
-                buffer[i * 2] = (byte)(v & 0xFF);
-                buffer[i * 2 + 1] = (byte)((v >> 8) & 0xFF);
-            }
-            return new SoundEffect(buffer, sampleRate, AudioChannels.Mono);
-        }
-
-        private static SoundEffect CreateNoise(float duration, float volume)
-        {
-            int sampleRate = 22050;
-            int totalSamples = (int)(sampleRate * duration);
-            byte[] buffer = new byte[totalSamples * 2];
-            Random rng = new Random();
-            double lastVal = 0;
-
-            for (int i = 0; i < totalSamples; i++)
-            {
-                float progress = (float)i / totalSamples;
-                float env = (progress < 0.15f) ? (progress / 0.15f) : (1f - progress);
-                lastVal = (lastVal + (rng.NextDouble() * 2.0 - 1.0)) * 0.5;
-                short sample = (short)(lastVal * env * volume * short.MaxValue);
-                buffer[i * 2] = (byte)(sample & 0xFF);
-                buffer[i * 2 + 1] = (byte)((sample >> 8) & 0xFF);
-            }
-            return new SoundEffect(buffer, sampleRate, AudioChannels.Mono);
+            catch { return null; }
         }
     }
 }

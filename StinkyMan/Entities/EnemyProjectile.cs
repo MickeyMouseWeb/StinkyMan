@@ -20,6 +20,20 @@ namespace StinkyMan.Entities
             Scale = 0.35f;
         }
 
+        /// <summary>Sprite dessiné centré sur Position (origin au centre) :
+        /// la hitbox doit l'être aussi, pas décalée bas-droite.</summary>
+        public override Rectangle Hitbox
+        {
+            get
+            {
+                if (Texture == null) return Rectangle.Empty;
+                int w = (int)(Texture.Width * Scale);
+                int h = (int)(Texture.Height * Scale);
+                return new Rectangle((int)(Position.X - w / 2f),
+                    (int)(Position.Y - h / 2f), w, h);
+            }
+        }
+
         public override void Update(GameTime gameTime)
         {
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;

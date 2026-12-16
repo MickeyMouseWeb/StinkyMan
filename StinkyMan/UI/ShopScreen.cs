@@ -60,7 +60,7 @@ namespace StinkyMan.UI
 
             if (Down(Keys.Escape) || Down(Keys.E)) { IsOpen = false; return; }
             if (Down(Keys.Down) || Down(Keys.S)) selected = (selected + 1) % 3;
-            if (Down(Keys.Up) || Down(Keys.W)) selected = (selected + 2) % 3;
+            if (Down(Keys.Up) || Down(Keys.W) || Down(Keys.Z)) selected = (selected + 2) % 3;
 
             Vector2 vm = Vector2.Transform(new Vector2(mouse.X, mouse.Y), Matrix.Invert(scaleMatrix));
             for (int i = 0; i < 3; i++)
@@ -92,7 +92,14 @@ namespace StinkyMan.UI
                 else if (selected == 1 && player.PelleLevel < 2) refus = fr ? "D'abord la pelle de chantier, petit puant." : "Work shovel first.";
                 else if (selected == 1 && player.PelleLevel >= 3) refus = fr ? "Elle est déjà dorée. Elle pue l'or." : "Already golden. It stinks of gold.";
                 else if (selected == 2 && !player.HasBombes) refus = fr ? "Des bombes ? Trouve d'abord les Bombes Camembert." : "Find the Camembert Bombs first.";
+                else if (selected == 2 && player.BombCount >= 9) refus = fr ? "Ton sac à bombes est déjà plein, tas de fumier !" : "Your bomb bag is already full!";
                 if (refus != null) { message = refus; messageTimer = 2.5f; return; }
+            }
+            if (!forgeMode && selected == 1 && player.StinkMeter >= player.MaxStink)
+            {
+                message = fr ? "Tu pues déjà au maximum, mon petit puant !" : "Your stink is already full!";
+                messageTimer = 2.5f;
+                return;
             }
             player.Capsules -= item.price;
             if (forgeMode && selected == 0) player.PelleLevel = 2;

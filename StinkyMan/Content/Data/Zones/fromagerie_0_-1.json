@@ -117,19 +117,6 @@
       "Rotation": 5,
       "Kind": null,
       "Pushable": false
-    },
-    {
-      "CatalogId": "toile-est",
-      "X": 740,
-      "Y": 190,
-      "Width": 40,
-      "Solid": true,
-      "BlocksFully": true,
-      "IsLockedGate": false,
-      "WorldId": "stockage:toile-est",
-      "Rotation": 0,
-      "Kind": "web",
-      "Pushable": false
     }
   ],
   "Obstacles": []

@@ -12,6 +12,10 @@ namespace StinkyMan.World
         // La cinématique d'ouverture ne joue qu'une fois par partie
         public static bool IntroPlayed { get; set; } = false;
 
+        // Cinématiques d'histoire déjà vues (StoryCutscenes) : une fois
+        // par événement, sauvegardées dans le champ "cutscenes=".
+        public static HashSet<string> SeenCutscenes { get; } = new HashSet<string>();
+
         // Génère automatiquement un identifiant unique basé sur la salle et la case (row, col)
         public static string MakeId(string mapName, int row, int col)
         {
@@ -24,6 +28,7 @@ namespace StinkyMan.World
             CollectedObjects.Clear();
             OpenedGates.Clear();
             DefeatedEnemies.Clear();
+            SeenCutscenes.Clear();
             IntroPlayed = false;
         }
     }

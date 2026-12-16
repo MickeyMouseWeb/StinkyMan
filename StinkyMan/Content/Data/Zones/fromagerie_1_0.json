@@ -80,16 +80,16 @@
       "Pushable": false
     },
     {
-      "CatalogId": "toile-nord",
+      "CatalogId": "grille-fer-nord",
       "X": 330,
       "Y": 0,
       "Width": 120,
       "Solid": true,
       "BlocksFully": true,
       "IsLockedGate": false,
-      "WorldId": "labo:toile-nord",
+      "WorldId": "valves:grille-sud",
       "Rotation": 0,
-      "Kind": "web",
+      "Kind": "valvegate",
       "Pushable": false
     },
     {

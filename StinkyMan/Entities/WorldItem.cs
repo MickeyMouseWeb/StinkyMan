@@ -6,7 +6,7 @@ using StinkyMan.World;
 
 namespace StinkyMan.Entities
 {
-    public enum ItemType { Key, LegendaryCheese, HealCheese, Capsule, Soda, StinkHeart, Gloves, DungeonMap, Compass, BigKey, HeartFragment, DashPower, Croute, GrapplePower, ChargePower, Etiquette, BonLivraison, AuraPower, BadgeTour }
+    public enum ItemType { Key, LegendaryCheese, HealCheese, Capsule, Soda, StinkHeart, Gloves, DungeonMap, Compass, BigKey, HeartFragment, DashPower, Croute, GrapplePower, ChargePower, Etiquette, BonLivraison, AuraPower, BadgeTour, Boots, Amulet }
 
     public class WorldItem : GameObject
     {
@@ -51,7 +51,7 @@ namespace StinkyMan.Entities
                     GameSounds.PowerUnlock?.Play();
                     break;
                 case ItemType.Gloves:
-                    Dungeon.HasGloves = true; Quests.MainStage = Math.Max(Quests.MainStage, 13);
+                    Dungeon.HasGloves = true; Equipment.GlovesEquipped = true; Quests.MainStage = Math.Max(Quests.MainStage, 13);
                     GameSounds.PowerUnlock?.Play(); break;
                 case ItemType.DungeonMap:
                     Dungeon.HasMap = true; GameSounds.PowerUnlock?.Play(); break;
@@ -94,15 +94,21 @@ namespace StinkyMan.Entities
                     GameSounds.PowerUnlock?.Play(); break;
                 case ItemType.Croute:
                     player.Croutes++;
-                    // 4 croûtes = +1 cœur (puanteur max +20), appliqué à chaque palier
+                    // 4 croûtes = +1 coeur (puanteur max +20), appliqué à chaque palier
                     if (player.Croutes % 4 == 0)
                     { player.MaxStink += 20; player.StinkMeter = player.MaxStink; }
                     GameSounds.PowerUnlock?.Play();
                     break;
+                case ItemType.Boots:
+                    Equipment.HasBoots = true; Equipment.BootsEquipped = true;
+                    GameSounds.PowerUnlock?.Play(); break;
+                case ItemType.Amulet:
+                    Equipment.HasAmulet = true; Equipment.AmuletEquipped = true;
+                    GameSounds.PowerUnlock?.Play(); break;
                 case ItemType.HealCheese:
                     // Équilibrage jalon 8 : le soin suit la jauge max (35 au
                     // début, 25 % ensuite) au lieu de devenir dérisoire
-                    // quand les cœurs ont triplé le max.
+                    // quand les coeurs ont triplé le max.
                     float heal = Math.Max(35f, player.MaxStink * 0.25f);
                     player.StinkMeter = MathHelper.Min(player.MaxStink, player.StinkMeter + heal);
                     GameSounds.KeyPickup?.Play();

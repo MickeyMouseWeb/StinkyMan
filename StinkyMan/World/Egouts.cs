@@ -5,7 +5,7 @@ namespace StinkyMan.World
     /// <summary>État du donjon 2 (les égouts, jalon 5) : carte, boussole,
     /// grande clé, salles visitées. 14 salles en grille : chaque porte
     /// ordinaire mène à la case voisine ; seul saut = l'échelle visible
-    /// du secret cœur (case 0,0, conduit depuis la salle de la carte).</summary>
+    /// du secret coeur (case 0,0, conduit depuis la salle de la carte).</summary>
     public static class Egouts
     {
         public static bool HasMap { get; set; } = false;

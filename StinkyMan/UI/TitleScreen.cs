@@ -75,7 +75,7 @@ namespace StinkyMan.UI
 
             bool Down(Keys k) => keys.IsKeyDown(k) && prevK.IsKeyUp(k);
             if (Down(Keys.Down) || Down(Keys.S)) { selected = (selected + 1) % items.Length; GameSounds.MenuClick?.Play(); }
-            if (Down(Keys.Up) || Down(Keys.W)) { selected = (selected + items.Length - 1) % items.Length; GameSounds.MenuClick?.Play(); }
+            if (Down(Keys.Up) || Down(Keys.W) || Down(Keys.Z)) { selected = (selected + items.Length - 1) % items.Length; GameSounds.MenuClick?.Play(); }
 
             Vector2 virtualMouse = Vector2.Transform(new Vector2(mouse.X, mouse.Y), Matrix.Invert(scaleMatrix));
             bool clicked = !waitForMouseRelease && mouse.LeftButton == ButtonState.Pressed && prevMouse.LeftButton == ButtonState.Released;

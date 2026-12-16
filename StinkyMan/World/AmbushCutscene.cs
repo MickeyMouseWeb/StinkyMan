@@ -139,7 +139,7 @@ namespace StinkyMan.World
                 {
                     recoilTimer -= dt;
                     cleanManActor.Position -= new Vector2(55f * dt, 0);
-                    cleanManActor.AnimateWalk(gameTime, 1);
+                    cleanManActor.AnimateWalk(gameTime, 2); // recule vers la gauche
                 }
 
                 if (!dialogue.IsActive)
@@ -171,6 +171,9 @@ namespace StinkyMan.World
                 {
                     foreach (var g in tempGates) room.Props.Remove(g);
                     tempGates.Clear();
+                    // Grille nord du hall retirée tout de suite, pas
+                    // seulement au rechargement de la salle
+                    room.Props.RemoveAll(p => p.Kind == "cleanmangate");
                     player.CheeseAmbushCleared = true;
                     // En fuyant, CleanMan laisse ouvertes les grilles du
                     // stockage, du coeur et de l'atelier (plan v3).

@@ -47,6 +47,10 @@ namespace StinkyMan.World
 
         private AmbushCutscene cutscene = new AmbushCutscene();
         private bool cutsceneChecked = false;
+        // Cinématiques d'histoire (Michael 2026-12-15) : village, PNJ,
+        // CleanMan récurrent, boss avant/après, pouvoirs. Skippables
+        // [Tab], une fois par événement (flags sauvegarde).
+        private StoryCutscene story = new StoryCutscene();
         private IntroCutscene intro = new IntroCutscene();
         private bool introChecked = false;
 
@@ -66,7 +70,23 @@ namespace StinkyMan.World
         private readonly Dictionary<Prop, Vector2> pushableSpawns =
             new Dictionary<Prop, Vector2>();
         private readonly HashSet<Enemy> chargeHit = new HashSet<Enemy>();
-        private readonly HashSet<Prop> chargePushed = new HashSet<Prop>();
+
+        // ---- Poussée lourde (Michael 2026-12-15) : ça a un poids.
+        // Marche libre 160 px/s ; poussée nettement plus lente, démarrage
+        // qui rame, direction verrouillée, joueur collé à l'objet.
+        // Bottes Roquefort actives : plus facile, toujours pesant. ----
+        public const float PushSpeedWood = 62f;    // caisse bois
+        public const float PushSpeedMetal = 42f;   // bloc lourd / métal
+        public const float BootsPushMultiplier = 1.55f;
+        public const float PushRampWood = 0.45f;   // s pour atteindre la vitesse
+        public const float PushRampMetal = 0.75f;
+        private Prop pushLockProp = null;
+        private Vector2 pushLockDir = Vector2.Zero;
+        private float pushLockTime = 0f;
+        private float pushLockGrace = 0f;
+        // Plaques de pression : état enfoncé par plaque (sons mécanisme)
+        private readonly Dictionary<string, bool> platePressed =
+            new Dictionary<string, bool>();
         // Jalon 7 : caméras d'odeur (angle, alerte, brouillage), fin du jeu
         private float cameraTime = 0f;
         private float alarmCooldown = 0f;
@@ -76,6 +96,11 @@ namespace StinkyMan.World
         private float endingTimer = 0f;
 
         public string ObjectiveToShow { get; private set; }
+        /// <summary>Pensée de StinkyMan à afficher en bulle (guidage rude,
+        /// remplace les bannières d'aide depuis le retrait du suivi HUD).</summary>
+        public string ThoughtToShow { get; private set; }
+        public void ClearThought() => ThoughtToShow = null;
+        private float thoughtCooldown = 0f;
         /// <summary>Jalon 8 : fanfare d'obtention d'item majeur (pose
         /// héroïque, jeu figé par Game1, autosave). Null = rien.</summary>
         public string FanfareTitle { get; private set; }
@@ -86,6 +111,10 @@ namespace StinkyMan.World
         private float objectiveCooldown = 0f;
         private static readonly List<Exit> NoExits = new List<Exit>();
         private readonly List<Rectangle> colliderCache = new List<Rectangle>();
+        // Buffers réutilisés (zéro allocation par frame) : décor dur et
+        // hitbox PNJ molles pour le déplacement du joueur.
+        private readonly List<Rectangle> hardColliderBuffer = new List<Rectangle>();
+        private readonly List<Rectangle> npcHitboxBuffer = new List<Rectangle>();
         public void ClearObjective() => ObjectiveToShow = null;
 
         public Room(string id)
@@ -119,8 +148,156 @@ namespace StinkyMan.World
                 if (enemy is VacuumBot vacuumBot) vacuumBot.StopMotor();
         }
 
-        /// <summary>Tous les rectangles solides de la pièce, murs inclus.</summary>
-        public List<Rectangle> Colliders()
+        /// <summary>Déchargement de la salle : stop + dispose des
+        /// instances audio en boucle (pause/game over : Stop seulement,
+        /// pour pouvoir reprendre).</summary>
+        public void DisposeLoopingAudio()
+        {
+            foreach (var enemy in Enemies)
+                if (enemy is VacuumBot vacuumBot) vacuumBot.DisposeMotor();
+        }
+
+        /// <summary>Dialogue, boutique, voyage, cinématique ou fin en
+        /// cours : les PNJ du village gèlent (Game1), ils ne quittent
+        /// pas la salle pendant qu'on leur parle.</summary>
+        public bool IsUiOrCutsceneBusy => intro.IsPlaying || cutscene.IsPlaying
+            || story.IsPlaying
+            || endingOpen || travelMenuOpen || shop.IsOpen || npcDialogue.IsActive;
+
+        private int talkingStageBefore = 0;
+
+        /// <summary>Collider d'un prop s'il était à la position donnée
+        /// (même formule que Prop.Collider).</summary>
+        private static Rectangle PropColliderAt(Prop prop, Vector2 pos)
+        {
+            if (prop.BlocksFully)
+                return new Rectangle((int)pos.X, (int)pos.Y, prop.Width, prop.Height);
+            int insetX = (int)(prop.Width * 0.10f);
+            int baseH = (int)(prop.Height * 0.30f);
+            return new Rectangle((int)pos.X + insetX,
+                (int)pos.Y + prop.Height - baseH,
+                prop.Width - insetX * 2, baseH);
+        }
+
+        private static int OverlapArea(Rectangle a, Rectangle b)
+        {
+            Rectangle i = Rectangle.Intersect(a, b);
+            return i.Width > 0 && i.Height > 0 ? i.Width * i.Height : 0;
+        }
+
+        /// <summary>Poussée (normale ou Charge F) bloquée ? Mêmes bornes
+        /// 56/76/64, props + obstacles + PNJ. Un chevauchement déjà
+        /// présent au départ (bloc métal contre aimant/cuve) ne bloque
+        /// pas si la poussée ne l'aggrave pas : jamais de soft-lock.</summary>
+        private bool PushBlocked(Prop prop, Vector2 next, Vector2 pushDir,
+            bool allSidesBounds)
+        {
+            bool blocked = allSidesBounds
+                ? next.X < 56 || next.Y < 76
+                    || next.X > Game1.VirtualWidth - 56 - prop.Width
+                    || next.Y > Game1.VirtualHeight - 64 - prop.Height
+                : (pushDir.X < 0 && next.X < 56)
+                    || (pushDir.X > 0 && next.X > Game1.VirtualWidth - 56 - prop.Width)
+                    || (pushDir.Y < 0 && next.Y < 76)
+                    || (pushDir.Y > 0 && next.Y > Game1.VirtualHeight - 64 - prop.Height);
+            if (blocked) return true;
+            Rectangle curCol = prop.Collider;
+            Rectangle nextCol = PropColliderAt(prop, next);
+            foreach (var other in Props)
+            {
+                if (other == prop || !other.Solid || other.Kind == "plate") continue;
+                if (nextCol.Intersects(other.Collider)
+                    && OverlapArea(nextCol, other.Collider)
+                        > OverlapArea(curCol, other.Collider))
+                    return true;
+            }
+            foreach (var obs in Obstacles)
+                if (obs.Solid && nextCol.Intersects(obs.Bounds)
+                    && OverlapArea(nextCol, obs.Bounds)
+                        > OverlapArea(curCol, obs.Bounds))
+                    return true;
+            foreach (var npc in Npcs)
+                if (nextCol.Intersects(npc.Hitbox)
+                    && OverlapArea(nextCol, npc.Hitbox)
+                        > OverlapArea(curCol, npc.Hitbox))
+                    return true;
+            return false;
+        }
+
+        /// <summary>Zones des plaques de pression de la salle, toutes
+        /// familles confondues : interrupteurs fromagerie (caisses),
+        /// plaque du bloc lourd (salle carte), plaques Kind="plate"
+        /// des donjons à blocs métal. Clé stable par salle.</summary>
+        private List<(string key, Rectangle zone)> PlateZones()
+        {
+            var zones = new List<(string, Rectangle)>();
+            if (Id == "fromagerie_-1_0")
+            {
+                zones.Add(("switch-o", new Rectangle(170, 350, 70, 40)));
+                zones.Add(("switch-e", new Rectangle(540, 350, 70, 40)));
+            }
+            else if (Id == "fromagerie_carte")
+                zones.Add(("carte", new Rectangle(500, 350, 80, 44)));
+            int i = 0;
+            foreach (var prop in Props)
+                if (prop.Kind == "plate")
+                {
+                    Rectangle zone = prop.Collider; zone.Inflate(10, 10);
+                    zones.Add(("plate-" + i++, zone));
+                }
+            return zones;
+        }
+
+        /// <summary>Plaque enfoncée : un objet poussable OU le joueur
+        /// dessus. Le mécanisme s'entend : clac/ressort/engrenage à
+        /// l'enfoncement, relâchement différent quand ça se libère.
+        /// Premier passage silencieux (entrée de salle, caisse déjà là).
+        /// L'ouverture de la grille liée a son propre son aux sites
+        /// d'ouverture (PlateGateOpen).</summary>
+        private void UpdatePlates(Player player)
+        {
+            foreach (var (key, zone) in PlateZones())
+            {
+                bool on = zone.Intersects(player.Hitbox)
+                    || Props.Exists(p => p.Pushable
+                        && zone.Intersects(p.Collider));
+                if (!platePressed.TryGetValue(key, out bool was))
+                { platePressed[key] = on; continue; }
+                if (on == was) continue;
+                platePressed[key] = on;
+                if (on) GameSounds.PlatePress?.Play();
+                else GameSounds.PlateRelease?.Play();
+            }
+        }
+
+        /// <summary>Son d'ouverture d'une grille commandée par plaques :
+        /// engrenage + coulissement, distinct du GateOpen générique.</summary>
+        private static void PlayPlateGateOpen()
+        {
+            if (GameSounds.PlateGateOpen != null) GameSounds.PlateGateOpen.Play();
+            else GameSounds.GateOpen?.Play();
+        }
+
+        private static Rectangle PlayerHitboxAt(Player player, Vector2 pos)
+        {
+            Rectangle hb = player.Hitbox;
+            hb.Offset((int)(pos.X - player.Position.X),
+                (int)(pos.Y - player.Position.Y));
+            return hb;
+        }
+
+        /// <summary>Atterrissage grappin sûr : ni collider ni danger.</summary>
+        private bool LandingFree(Player player, Vector2 pos)
+        {
+            Rectangle hb = PlayerHitboxAt(player, pos);
+            if (RoomHelper.IsBlocked(hb, Colliders())) return false;
+            return !(HazardRect() is Rectangle hz && hz.Intersects(hb));
+        }
+
+        /// <summary>Tous les rectangles solides de la pièce, murs inclus.
+        /// includeNpcs=false : décor seul (collisions des PNJ eux-mêmes,
+        /// qui ne doivent pas se bloquer sur leur propre hitbox).</summary>
+        public List<Rectangle> Colliders(bool includeNpcs = true)
         {
             var list = colliderCache;
             list.Clear();
@@ -171,9 +348,20 @@ namespace StinkyMan.World
 
             foreach (var obstacle in Obstacles)
                 if (obstacle.Solid) list.Add(obstacle.Bounds);
-            foreach (var npc in Npcs) list.Add(npc.Hitbox);
+            if (includeNpcs)
+                foreach (var npc in Npcs) list.Add(npc.Hitbox);
 
             return list;
+        }
+
+        /// <summary>Hitbox des PNJ présents, passées en colliders
+        /// « mous » au déplacement du joueur (voir PhysicsSolver) :
+        /// solides à l'entrée, jamais un piège si déjà chevauchées.</summary>
+        public List<Rectangle> NpcHitboxes()
+        {
+            npcHitboxBuffer.Clear();
+            foreach (var npc in Npcs) npcHitboxBuffer.Add(npc.Hitbox);
+            return npcHitboxBuffer;
         }
 
         public void Update(GameTime gameTime, Player player)
@@ -206,6 +394,26 @@ namespace StinkyMan.World
                     return;
             }
 
+            // Cinématiques d'histoire : déclencheurs relus chaque frame
+            // (salle, proximité PNJ, boss, pouvoir), jamais par-dessus
+            // un dialogue/boutique/voyage/fin/fanfare. Pendant la scène
+            // tout est gelé (retour tôt) : aucun combat, aucune sortie,
+            // [Tab] passe, watchdog anti-soft-lock dans le moteur.
+            if (story.IsPlaying)
+            {
+                story.Update(gameTime, this, player);
+                string storyThought = story.ConsumeThought();
+                if (storyThought != null) ThoughtToShow = storyThought;
+                return;
+            }
+            if (!endingOpen && !travelMenuOpen && !shop.IsOpen &&
+                !npcDialogue.IsActive && FanfareTitle == null &&
+                story.TryStart(this, player))
+            {
+                story.Update(gameTime, this, player);
+                return;
+            }
+
             // Fin du jeu (jalon 7) : épilogue + crédits, puis retour libre
             if (endingOpen)
             {
@@ -230,7 +438,7 @@ namespace StinkyMan.World
                 KeyboardState tk = Keyboard.GetState();
                 bool TDown(Keys k) => tk.IsKeyDown(k) && prevKeys.IsKeyUp(k);
                 if (TDown(Keys.Escape)) travelMenuOpen = false;
-                else if (TDown(Keys.Up) || TDown(Keys.W))
+                else if (TDown(Keys.Up) || TDown(Keys.W) || TDown(Keys.Z))
                     travelSelected = (travelSelected + travelOptions.Count - 1) % travelOptions.Count;
                 else if (TDown(Keys.Down) || TDown(Keys.S))
                     travelSelected = (travelSelected + 1) % travelOptions.Count;
@@ -258,7 +466,7 @@ namespace StinkyMan.World
                 npcDialogue.Update(gameTime);
                 if (!npcDialogue.IsActive && talkingTo != null)
                 {
-                    if (talkingTo.Id == "marchand") shop.Open();
+                    if (talkingTo.Id == "marchand" && talkingStageBefore >= 3) shop.Open();
                     else if (talkingTo.Id == "forgeron" && Quests.MainStage >= 28) shop.OpenForge();
                     talkingTo = null;
                 }
@@ -268,45 +476,155 @@ namespace StinkyMan.World
 
             if (objectiveCooldown > 0f)
                 objectiveCooldown -= (float)gameTime.ElapsedGameTime.TotalSeconds;
+            if (thoughtCooldown > 0f)
+                thoughtCooldown -= (float)gameTime.ElapsedGameTime.TotalSeconds;
             Vector2 oldPos = player.Position;
             player.Update(gameTime);
             // Déplacement VOULU, avant résolution : pousser droit devant
             // donnait un delta nul après revert, les caisses ne bougeaient pas.
             Vector2 intended = player.Position - oldPos;
 
-            // Caisses poussables du donjon
-            foreach (var prop in Props)
+            // Objets poussables : POUSSÉE LOURDE (Michael 2026-12-15).
+            // Avant : l'objet suivait le déplacement voulu à pleine
+            // vitesse de marche (160 px/s), trop fluide, aucun poids.
+            // Maintenant : vitesse de poussée propre (bois 62, métal 42),
+            // rampe de démarrage, direction verrouillée tant qu'on pousse
+            // dans l'axe, joueur collé à l'objet (son déplacement du
+            // frame EST le déplacement de l'objet). Input perpendiculaire
+            // ou inverse = on lâche et on se déplace librement.
             {
-                if (!prop.Pushable) continue;
-                if (prop.Kind == "heavy" && !Dungeon.HasGloves) continue;
-                Rectangle c = prop.Collider;
-                c.Inflate(6, 6);
-                if (!c.Intersects(player.Hitbox)) continue;
-                // Axe dominant seulement : poussée nette, pas de diagonale
-                Vector2 pushDelta = Math.Abs(intended.X) > Math.Abs(intended.Y)
-                    ? new Vector2(intended.X, 0) : new Vector2(0, intended.Y);
-                if (pushDelta == Vector2.Zero) continue;
-                Vector2 next = prop.Position + pushDelta;
-                Rectangle nextCol = prop.BlocksFully
-                    ? new Rectangle((int)next.X, (int)next.Y, prop.Width, prop.Height)
-                    : new Rectangle((int)next.X + (int)(prop.Width * 0.10f),
-                        (int)next.Y + prop.Height - (int)(prop.Height * 0.30f),
-                        prop.Width - (int)(prop.Width * 0.10f) * 2,
-                        (int)(prop.Height * 0.30f));
-                // Bornes directionnelles : toujours la place de se mettre
-                // derrière la caisse pour la repousser dans l'autre sens
-                bool blocked =
-                    (pushDelta.X < 0 && next.X < 56) ||
-                    (pushDelta.X > 0 && next.X > Game1.VirtualWidth - 56 - prop.Width) ||
-                    (pushDelta.Y < 0 && next.Y < 76) ||
-                    (pushDelta.Y > 0 && next.Y > Game1.VirtualHeight - 64 - prop.Height);
-                foreach (var other in Props)
-                    if (other != prop && other.Solid &&
-                        nextCol.Intersects(other.Collider)) blocked = true;
-                if (!blocked) prop.Position = next;
+                float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+                if (pushLockGrace > 0f) pushLockGrace -= dt;
+                bool pushing = false;
+                if (!player.IsDashing && !player.IsGrappling
+                    && intended != Vector2.Zero)
+                {
+                    foreach (var prop in Props)
+                    {
+                        if (!prop.Pushable) continue;
+                        bool heavy = prop.Kind == "heavy";
+                        // Bloc lourd : gants équipés, ou Bottes Roquefort
+                        // actives (leur pouvoir annoncé : pousser le métal)
+                        if (heavy && !player.IsCharging
+                            && !(Dungeon.HasGloves && Equipment.GlovesEquipped))
+                        {
+                            Rectangle hc = prop.Collider; hc.Inflate(6, 6);
+                            if (hc.Intersects(player.Hitbox)
+                                && thoughtCooldown <= 0f)
+                            {
+                                ThoughtToShow = GameText.InteractionThought("bloc-lourd");
+                                thoughtCooldown = 9f;
+                            }
+                            continue;
+                        }
+                        Rectangle contact = prop.Collider; contact.Inflate(6, 6);
+                        bool touching = contact.Intersects(player.Hitbox);
+                        bool lockedHere = pushLockProp == prop && pushLockGrace > 0f;
+                        if (!touching && !lockedHere) continue;
+                        // Direction : verrouillée si déjà en train de
+                        // pousser cet objet, sinon axe dominant de l'input
+                        Vector2 dir = lockedHere ? pushLockDir
+                            : Math.Abs(intended.X) > Math.Abs(intended.Y)
+                                ? new Vector2(Math.Sign(intended.X), 0)
+                                : new Vector2(0, Math.Sign(intended.Y));
+                        // Il faut pousser VERS l'objet, depuis derrière :
+                        // composante d'input dans l'axe >= perpendiculaire,
+                        // et joueur du bon côté du centre de l'objet.
+                        float along = Vector2.Dot(intended, dir);
+                        float side = Math.Abs(Vector2.Dot(intended,
+                            new Vector2(-dir.Y, dir.X)));
+                        Vector2 toProp = prop.Collider.Center.ToVector2()
+                            - player.Hitbox.Center.ToVector2();
+                        if (along <= 0f || along < side
+                            || Vector2.Dot(toProp, dir) <= 0f)
+                            continue;
+                        // Verrou en grâce mais objet loin (caisse respawnée
+                        // sur le Rat Alpha) : on ne pousse pas à distance
+                        if (!touching)
+                        {
+                            Rectangle pc = prop.Collider, ph = player.Hitbox;
+                            int dx = Math.Max(Math.Max(pc.Left - ph.Right,
+                                ph.Left - pc.Right), 0);
+                            int dy = Math.Max(Math.Max(pc.Top - ph.Bottom,
+                                ph.Top - pc.Bottom), 0);
+                            if (dx * dx + dy * dy > 100) continue;
+                        }
+                        if (!lockedHere || pushLockDir != dir)
+                        { pushLockProp = prop; pushLockDir = dir; pushLockTime = 0f; }
+                        pushLockGrace = 0.25f;
+                        pushLockTime += dt;
+                        // Rampe lourde : ça rame au départ, puis ça avance
+                        float ramp = heavy ? PushRampMetal : PushRampWood;
+                        float k = MathHelper.Clamp(pushLockTime / ramp, 0f, 1f);
+                        float ease = 0.15f + 0.85f * k * k * (3f - 2f * k);
+                        float speed = (heavy ? PushSpeedMetal : PushSpeedWood)
+                            * (player.IsCharging ? BootsPushMultiplier : 1f)
+                            * ease;
+                        Vector2 pushDelta = dir * speed * dt;
+                        Rectangle colBefore = prop.Collider;
+                        Vector2 next = prop.Position + pushDelta;
+                        // Bornes directionnelles : toujours la place de se
+                        // mettre derrière pour repousser dans l'autre sens
+                        bool moved = !PushBlocked(prop, next, dir,
+                            allSidesBounds: false);
+                        if (moved) prop.Position = next;
+                        // Joueur collé : il avance exactement comme
+                        // l'objet, plus le rattrapage du petit jour entre
+                        // sa hitbox et l'objet (mains contre l'objet).
+                        Vector2 playerDelta = moved ? pushDelta : Vector2.Zero;
+                        Rectangle hbOld = PlayerHitboxAt(player, oldPos);
+                        float gap = dir.X > 0 ? colBefore.Left - hbOld.Right
+                            : dir.X < 0 ? hbOld.Left - colBefore.Right
+                            : dir.Y > 0 ? colBefore.Top - hbOld.Bottom
+                            : hbOld.Top - colBefore.Bottom;
+                        if (gap > 1f)
+                            playerDelta += dir * Math.Min(gap - 1f, 110f * dt);
+                        player.Position = oldPos + playerDelta;
+                        player.NotifyPushEffort(dir, heavy, moved, dt);
+                        pushing = true;
+                        break; // un seul objet à la fois
+                    }
+                }
+                if (!pushing && pushLockGrace <= 0f)
+                { pushLockProp = null; pushLockDir = Vector2.Zero; pushLockTime = 0f; }
             }
+            UpdatePlates(player);
+            // Aspiration des boss : appliquée ici, AVANT la résolution,
+            // pour ne jamais finir dans un mur ou un fossé (P0-5)
+            if (player.ExternalPull != Vector2.Zero)
+            {
+                if (!player.IsGrappling)
+                    player.Position += player.ExternalPull
+                        * (float)gameTime.ElapsedGameTime.TotalSeconds;
+                player.ExternalPull = Vector2.Zero;
+            }
+            // Joueur : décor dur + PNJ « mous » (F9 2026-12-15, Pierre
+            // sur le joueur à village_1_0) : un chevauchement existant
+            // ne bloque jamais la sortie. Copie du décor car Colliders()
+            // réutilise la même liste (colliderCache) ; `colliders`
+            // complet (PNJ inclus) reste pour les ennemis plus bas.
+            hardColliderBuffer.Clear();
+            hardColliderBuffer.AddRange(Colliders(includeNpcs: false));
             var colliders = Colliders();
-            RoomHelper.ResolveMovement(player, oldPos, colliders);
+            RoomHelper.ResolveMovement(player, oldPos, hardColliderBuffer, NpcHitboxes());
+            // Garde-fou anti-traversée (F9 18:51 : joueur derrière le mur
+            // nord du hameau) : la hitbox ne sort jamais de la pièce,
+            // sauf dans l'axe d'une ouverture réelle.
+            {
+                var hb = player.Hitbox;
+                int cx = hb.Center.X, cy = hb.Center.Y;
+                if (hb.Top < NorthWallBottom && !(Openings.Contains('N') && cx > GapLeft && cx < GapRight))
+                    player.Position = new Vector2(player.Position.X, player.Position.Y + (NorthWallBottom - hb.Top));
+                hb = player.Hitbox;
+                if (hb.Bottom > SouthWallTop && !(Openings.Contains('S') && cx > GapLeft && cx < GapRight))
+                    player.Position = new Vector2(player.Position.X, player.Position.Y - (hb.Bottom - SouthWallTop));
+                hb = player.Hitbox;
+                if (hb.Left < SideWallWidth && !(Openings.Contains('W') && cy > GapTop && cy < GapBottom))
+                    player.Position = new Vector2(player.Position.X + (SideWallWidth - hb.Left), player.Position.Y);
+                hb = player.Hitbox;
+                if (hb.Right > Game1.VirtualWidth - SideWallWidth && !(Openings.Contains('E') && cy > GapTop && cy < GapBottom))
+                    player.Position = new Vector2(player.Position.X - (hb.Right - (Game1.VirtualWidth - SideWallWidth)), player.Position.Y);
+            }
             hazardAnim += (float)gameTime.ElapsedGameTime.TotalSeconds;
             UpdateHazards(player);
             UpdateJalon6(gameTime, player);
@@ -323,7 +641,7 @@ namespace StinkyMan.World
                 if (covered == 2)
                 {
                     WorldState.OpenedGates.Add("hall:labo");
-                    GameSounds.GateOpen?.Play();
+                    PlayPlateGateOpen();
                     ObjectiveToShow = "Les plaques ouvrent la grille du labo, à l'est du hall !";
                     Quests.MainStage = Math.Max(Quests.MainStage, 11);
                 }
@@ -346,7 +664,7 @@ namespace StinkyMan.World
             // Boss : invocation de mouches à mi-vie
             foreach (var e in Enemies)
             {
-                if (e is BossVacuum boss && boss.Health < 210 && !boss.SummonedFlies)
+                if (e is BossVacuum boss && boss.Health < BossVacuum.MaxHealth / 2 && !boss.SummonedFlies)
                 {
                     boss.SummonedFlies = true;
                     Enemies.Add(new MoucheToxique(Assets.Mouche, new Vector2(200, 140), Assets.GraphicsDevice));
@@ -393,7 +711,7 @@ namespace StinkyMan.World
                 WorldState.OpenedGates.Add("egouts:dash-combat");
                 Props.RemoveAll(g => g.Kind == "combatgate");
                 if (!WorldState.CollectedObjects.Contains("egouts_dash:pet"))
-                    Items.Add(new WorldItem(ItemType.DashPower, Assets.Prop("fromage"), null,
+                    Items.Add(new WorldItem(ItemType.DashPower, Assets.Prop("icone-pet"), null,
                         new Vector2(372, 230), "egouts_dash:pet"));
                 ObjectiveToShow = "Le gardien blindé est vaincu ! Quelque chose fermente au sol...";
             }
@@ -408,10 +726,9 @@ namespace StinkyMan.World
                 Quests.MainStage = Math.Max(Quests.MainStage, 26);
             }
             // Turbine des égouts : le rot la fait tourner, grilles ouvertes
-            for (int i = Props.Count - 1; i >= 0; i--)
+            foreach (var p in new List<Prop>(Props))
             {
-                var p = Props[i];
-                if (p.Kind != "turbine") continue;
+                if (p.Kind != "turbine" || !Props.Contains(p)) continue;
                 Rectangle zone = p.Collider; zone.Inflate(22, 22);
                 foreach (var cloud in player.ActiveClouds)
                     if (cloud.IsActive && cloud.IsOffensive && cloud.Hitbox.Intersects(zone) &&
@@ -440,7 +757,7 @@ namespace StinkyMan.World
                 }
                 else if (objectiveCooldown <= 0f)
                 {
-                    ObjectiveToShow = "Une dalle de vitesse. Il faut foncer dessus au Pet Propulsif (Maj).";
+                    ObjectiveToShow = "Une dalle de vitesse. Il faut foncer dessus au Pet Propulsif (clic droit).";
                     objectiveCooldown = 4f;
                 }
             }
@@ -467,10 +784,10 @@ namespace StinkyMan.World
 
             // ---- Systèmes du donjon ----
             // Toiles de crasse et murs fragiles : le rot les brûle
-            for (int i = Props.Count - 1; i >= 0; i--)
+            foreach (var p in new List<Prop>(Props))
             {
-                var p = Props[i];
-                if (p.Kind != "web" && p.Kind != "brazier") continue;
+                if ((p.Kind != "web" && p.Kind != "brazier")
+                    || !Props.Contains(p)) continue;
                 Rectangle zone = p.Collider; zone.Inflate(14, 14);
                 bool touched = false;
                 foreach (var cloud in player.ActiveClouds)
@@ -479,7 +796,7 @@ namespace StinkyMan.World
                 if (p.Kind == "web")
                 {
                     if (p.WorldId != null) WorldState.OpenedGates.Add(p.WorldId);
-                    Props.RemoveAt(i);
+                    Props.Remove(p);
                     GameSounds.GateOpen?.Play();
                     ObjectiveToShow = "La toile de crasse brûle dans un rot glorieux !";
                 }
@@ -511,13 +828,38 @@ namespace StinkyMan.World
                         if (p.Pushable && p.Collider.Intersects(alpha.Hitbox))
                         {
                             alpha.Health -= 40; alpha.StunTimer = 1.6f; alpha.CrateHitCooldown = 2f;
-                            p.Position = alpha.Health > 80 ? new Vector2(90, 240)
-                                : alpha.Health > 40 ? new Vector2(626, 240)
-                                : new Vector2(358, 360);
+                            // Respawn de la caisse : premier spot libre
+                            // (ni joueur, ni alpha, ni autre prop/PNJ),
+                            // sinon elle reste où elle est
+                            Vector2[] spots = { new Vector2(90, 240),
+                                new Vector2(626, 240), new Vector2(358, 360) };
+                            int first = alpha.Health > 80 ? 0
+                                : alpha.Health > 40 ? 1 : 2;
+                            for (int s = 0; s < spots.Length; s++)
+                            {
+                                Vector2 spot = spots[(first + s) % spots.Length];
+                                Rectangle rect = PropColliderAt(p, spot);
+                                bool free = !rect.Intersects(player.Hitbox)
+                                    && !rect.Intersects(alpha.Hitbox);
+                                if (free)
+                                    foreach (var other in Props)
+                                        if (other != p && other.Solid
+                                            && other.Kind != "plate"
+                                            && rect.Intersects(other.Collider))
+                                            free = false;
+                                if (free)
+                                    foreach (var obs in Obstacles)
+                                        if (obs.Solid && rect.Intersects(obs.Bounds))
+                                            free = false;
+                                if (free)
+                                    foreach (var npc in Npcs)
+                                        if (rect.Intersects(npc.Hitbox))
+                                            free = false;
+                                if (free) { p.Position = spot; break; }
+                            }
                             GameSounds.EnemyHit?.Play();
-                            ObjectiveToShow = alpha.Health > 0
-                                ? "Le Rat Alpha est sonné ! Encore une caisse !"
-                                : "Le Rat Alpha est vaincu !";
+                            ThoughtToShow = GameText.InteractionThought(
+                                alpha.Health > 0 ? "alpha-sonne" : "alpha-vaincu");
                             if (alpha.Health <= 0)
                             {
                                 alpha.IsActive = false;
@@ -525,7 +867,7 @@ namespace StinkyMan.World
                                 WorldState.DefeatedEnemies.Add("atelier:alpha");
                                 // loot via RoomHelper.UpdateEnemies (pas de double)
                                 if (!WorldState.CollectedObjects.Contains("atelier:gants"))
-                                    Items.Add(new WorldItem(ItemType.Gloves, Assets.Prop("fromage"), null,
+                                    Items.Add(new WorldItem(ItemType.Gloves, Assets.Prop("icone-gants"), null,
                                         new Vector2(372, 230), "atelier:gants"));
                                 WorldState.OpenedGates.Add("atelier:raccourci");
                                 Props.RemoveAll(g => g.Kind == "combatgate");
@@ -544,8 +886,9 @@ namespace StinkyMan.World
                     {
                         WorldState.OpenedGates.Add("carte:grille-ouest");
                         Props.RemoveAll(g => g.Kind == "plategate");
-                        GameSounds.GateOpen?.Play();
+                        PlayPlateGateOpen();
                         ObjectiveToShow = "Le bloc lourd ouvre la grille de l'ouest !";
+                        break; // RemoveAll pendant foreach : sortir tout de suite
                     }
             }
             // Porte du boss : grande clé
@@ -640,8 +983,8 @@ namespace StinkyMan.World
                                     ObjectiveToShow = "Le raccourci vers la salle du dash s'ouvre !";
                                 }
                             }
-                            else if (!Dungeon.HasGloves)
-                                ObjectiveToShow = "Le levier est grippé dans la crasse. Il faut des gants.";
+                            else if (!(Dungeon.HasGloves && Equipment.GlovesEquipped))
+                                ThoughtToShow = GameText.InteractionThought("levier-grippe");
                             else if (p.WorldId != null && !WorldState.OpenedGates.Contains(p.WorldId))
                             {
                                 WorldState.OpenedGates.Add(p.WorldId);
@@ -658,8 +1001,8 @@ namespace StinkyMan.World
                             if (p.WorldId == "station:acide-bas" || p.WorldId == "station:vannes-bas" ||
                                 p.WorldId == "entrepot:parfum-bas")
                             {
-                                if (!Dungeon.HasGloves)
-                                    ObjectiveToShow = "La vanne est grippée. Il faut des gants.";
+                                if (!(Dungeon.HasGloves && Equipment.GlovesEquipped))
+                                    ThoughtToShow = GameText.InteractionThought("vanne-grippee");
                                 else if (!WorldState.OpenedGates.Contains(p.WorldId))
                                 {
                                     WorldState.OpenedGates.Add(p.WorldId);
@@ -671,8 +1014,8 @@ namespace StinkyMan.World
                             }
                             else if (p.WorldId == "egouts:valve-courant")
                             {
-                                if (!Dungeon.HasGloves)
-                                    ObjectiveToShow = "La valve est grippée dans la crasse. Il faut des gants.";
+                                if (!(Dungeon.HasGloves && Equipment.GlovesEquipped))
+                                    ThoughtToShow = GameText.InteractionThought("vanne-grippee");
                                 else if (!WorldState.OpenedGates.Contains(p.WorldId))
                                 {
                                     WorldState.OpenedGates.Add(p.WorldId);
@@ -681,6 +1024,8 @@ namespace StinkyMan.World
                                     Quests.MainStage = Math.Max(Quests.MainStage, 24);
                                 }
                             }
+                            else if (!(Dungeon.HasGloves && Equipment.GlovesEquipped))
+                                ThoughtToShow = GameText.InteractionThought("vanne-grippee");
                             else if (p.WorldId != null && !WorldState.OpenedGates.Contains(p.WorldId))
                             {
                                 WorldState.OpenedGates.Add(p.WorldId);
@@ -737,7 +1082,7 @@ namespace StinkyMan.World
                             else if (p.Kind == "chest-bombes")
                             {
                                 player.HasBombes = true;
-                                player.BombCount = Math.Min(9, player.BombCount + 10);
+                                player.BombCount = Math.Min(9, player.BombCount + 9); // stock max 9
                                 Quests.MainStage = Math.Max(Quests.MainStage, 34);
                                 ObjectiveToShow = "BOMBES CAMEMBERT ! B : pose une bombe. Murs fissurés et Hydre, gare à vous.";
                             }
@@ -811,6 +1156,10 @@ namespace StinkyMan.World
                 }
                 if (exit.Trigger.Intersects(player.Hitbox))
                 {
+                    // Porte du trésor : déverrouillée de l'intérieur, la
+                    // grille extérieure de la cour ne reviendra plus.
+                    if (Id == "fromagerie_tresor" && exit.TargetRoom == "cour_usine")
+                        WorldState.OpenedGates.Add("cour:porte-tresor");
                     GameSounds.DoorOpen?.Play();
                     NextRoomToLoad = exit.TargetRoom;
                     // PreserveAxis : on garde l'axe perpendiculaire du joueur,
@@ -836,12 +1185,12 @@ namespace StinkyMan.World
                     {
                         var table = Props.Find(p => p.WorldId == "fromagerie_1_0:table");
                         if (table != null) table.Texture = Assets.Prop("table-labo-vide");
-                        ObjectiveToShow = "Quel fromage ! ... Un bruit de moteur approche. Retourne au hall.";
+                        ThoughtToShow = GameText.InteractionThought("fromage-mange");
                     }
                     if (Items[i].Type == ItemType.GrapplePower)
                         ObjectiveToShow = "GRAPPIN-LIANE DE MOISISSURE ! L : accroche les poteaux pourris, arrache les boucliers MK-II.";
                     else if (Items[i].Type == ItemType.ChargePower)
-                        ObjectiveToShow = "CHARGE ROQUEFORT SISMIQUE ! F : brise murs fissurés, pousse blocs métal, renverse les ennemis.";
+                        ObjectiveToShow = "BOTTES ROQUEFORT SISMIQUES ! Clic droit : 10 secondes pour marcher dans les murs fissurés et pousser les blocs métal.";
                     else if (Items[i].Type == ItemType.BonLivraison)
                         ObjectiveToShow = "BON DE LIVRAISON PURIFYCORP : « Entrepôt logistique, centre-ville ». La sortie arrière à l'est est ouverte !";
                     else if (Items[i].Type == ItemType.AuraPower)
@@ -854,20 +1203,25 @@ namespace StinkyMan.World
                         ObjectiveToShow = "PET PROPULSIF ! Maj (ou K) : dash invulnérable, recharge 0,8 s. Franchis les fossés !";
                     else if (Items[i].Type == ItemType.Croute)
                         ObjectiveToShow = "CROÛTE DE FROMAGE (" + (player.Croutes + 1) + "/" +
-                            Completion.CroutesTotal + ") ! 4 croûtes = +1 cœur.";
+                            Completion.CroutesTotal + ") ! 4 croûtes = +1 coeur.";
                     else if (Items[i].Type == ItemType.Gloves)
                         ObjectiveToShow = "GANTS CRASSEUX ! Blocs lourds et leviers grippés, à toi.";
+                    else if (Items[i].Type == ItemType.Boots)
+                        ObjectiveToShow = "BOTTES DE VASE ! Plus vite, et le Pet Propulsif recharge plus vite. Équipées dans la pause.";
+                    else if (Items[i].Type == ItemType.Amulet)
+                        ObjectiveToShow = "AMULETTE DE MOISISSURE ! Le rot porte plus loin. Équipée dans la pause.";
                     else if (Items[i].Type == ItemType.StinkHeart)
-                        ObjectiveToShow = "CŒUR DE PUANTEUR ! Puanteur maximale +20, jauge pleine.";
+                        ObjectiveToShow = "COEUR DE PUANTEUR ! Puanteur maximale +20, jauge pleine.";
                     else if (Items[i].Type == ItemType.HeartFragment)
-                        ObjectiveToShow = "FRAGMENT DE CŒUR ! Puanteur maximale +5.";
+                        ObjectiveToShow = "FRAGMENT DE COEUR ! Puanteur maximale +5.";
                     // Fanfare héroïque pour les items majeurs (pas le fromage
                     // légendaire : l'embuscade CleanMan suit immédiatement)
                     if (Items[i].Type == ItemType.Gloves || Items[i].Type == ItemType.DashPower ||
                         Items[i].Type == ItemType.GrapplePower || Items[i].Type == ItemType.ChargePower ||
                         Items[i].Type == ItemType.AuraPower || Items[i].Type == ItemType.BadgeTour ||
                         Items[i].Type == ItemType.Etiquette || Items[i].Type == ItemType.BonLivraison ||
-                        Items[i].Type == ItemType.StinkHeart || Items[i].Type == ItemType.HeartFragment)
+                        Items[i].Type == ItemType.StinkHeart || Items[i].Type == ItemType.HeartFragment ||
+                        Items[i].Type == ItemType.Boots || Items[i].Type == ItemType.Amulet)
                         SetFanfare(ObjectiveToShow,
                             Items[i].Texture ?? Assets.Prop("fromage"));
                     Items[i].OnPickup(player);
@@ -887,7 +1241,8 @@ namespace StinkyMan.World
                  p.Kind == "bosscombatgate" || p.Kind == "citygate" ||
                  p.Kind == "tourgrille" || p.Kind == "sabotagegate" ||
                  p.Kind == "generateurgate" || p.Kind == "entrepotbigkeydoor" ||
-                 p.Kind == "tourbigkeydoor"));
+                 p.Kind == "tourbigkeydoor" || p.Kind == "cleanmangate" ||
+                 p.Kind == "factoryexitgate"));
 
             // Grille verrouillée : la clé l'ouvre au contact
             for (int i = Props.Count - 1; i >= 0; i--)
@@ -897,7 +1252,7 @@ namespace StinkyMan.World
                 if (Props[i].IsLockedGate && player.KeyCount == 0 &&
                     gateReach.Intersects(player.Hitbox) && objectiveCooldown <= 0f)
                 {
-                    ObjectiveToShow = "Grille verrouillée. Il faut une clé.";
+                    ThoughtToShow = GameText.InteractionThought("grille-verrouillee");
                     objectiveCooldown = 4f;
                 }
                 if (Props[i].IsLockedGate && player.KeyCount > 0 &&
@@ -912,6 +1267,20 @@ namespace StinkyMan.World
                 }
             }
 
+            // Ligne de vue des boss : rectangles PLEINS des props solides
+            // (pas seulement leur base-collider) + obstacles. L'aspiration
+            // de l'Aspirateur Géant est bloquée si un pilier/meule/tonneau
+            // coupe la ligne boss->joueur : se cacher derrière protège.
+            {
+                var sight = new List<Rectangle>();
+                foreach (var prop in Props)
+                    if (prop.Solid)
+                        sight.Add(new Rectangle((int)prop.Position.X,
+                            (int)prop.Position.Y, prop.Width, prop.Height));
+                foreach (var obs in Obstacles)
+                    if (obs.Solid) sight.Add(obs.Bounds);
+                foreach (var e in Enemies) e.SightBlockers = sight;
+            }
             RoomHelper.UpdateEnemies(gameTime, Enemies, player, colliders, SpawnLoot);
 
             // PNJ : animation + interaction touche E
@@ -923,6 +1292,8 @@ namespace StinkyMan.World
                     if (Vector2.Distance(player.Position, npc.Position) < 78f)
                     {
                         talkingTo = npc;
+                        npc.FaceTowards(player.Hitbox.Center.ToVector2());
+                        talkingStageBefore = Quests.MainStage;
                         foreach (var (speaker, text) in NpcDialogues.For(npc, player))
                             npcDialogue.Enqueue(speaker, text);
                         break;
@@ -936,10 +1307,17 @@ namespace StinkyMan.World
         /// <summary>Butin des créatures : capsules, canettes, fromage soin.</summary>
         private void SpawnLoot(Enemy enemy)
         {
+            // Mouches tuées avant la quête : comptées mais plafonnées,
+            // l'étape ne saute jamais Gaspard (pas de soft-lock : les
+            // mouches réapparaissent tant que MainStage < 5, et Gaspard
+            // valide le quota déjà atteint au dialogue suivant)
             if (enemy is Mouche && Quests.MainStage <= 3)
             {
-                Quests.FliesKilled++;
-                if (Quests.FliesKilled >= Quests.FliesGoal) Quests.MainStage = 4;
+                Quests.FliesKilled = Math.Min(Quests.FliesGoal,
+                    Quests.FliesKilled + 1);
+                if (Quests.MainStage == 3
+                    && Quests.FliesKilled >= Quests.FliesGoal)
+                    Quests.MainStage = 4;
             }
             double roll = lootRng.NextDouble();
             Vector2 pos = enemy.Hitbox.Center.ToVector2() - new Vector2(18, 18);
@@ -956,8 +1334,8 @@ namespace StinkyMan.World
         /// À pied on est rejeté au dernier sol sûr avec dégâts ; au dash
         /// (i-frames) on franchit. Le courant s'arrête à la valve.</summary>
 
-        /// <summary>Systèmes jalon 6 : grappin (L), charge (F, effets),
-        /// bombes (B), plaques/blocs, murs fissurés, gardiens et boss des
+        /// <summary>Systèmes jalon 6 : grappin (clic droit), charge (F, effets),
+        /// bombes (clic droit), plaques/blocs, murs fissurés, gardiens et boss des
         /// donjons 3 et 4, invocations.</summary>
         private void UpdateJalon6(GameTime gameTime, Player player)
         {
@@ -966,7 +1344,7 @@ namespace StinkyMan.World
             bool Pressed(Keys k) => keys.IsKeyDown(k) && prevKeys.IsKeyUp(k);
             Vector2 center = player.Hitbox.Center.ToVector2();
 
-            // ---- Grappin-Liane (L) : poteau d'abord, ennemi sinon ----
+            // ---- Grappin-Liane (clic droit) : poteau d'abord, ennemi sinon ----
             if (player.IsGrappling)
             {
                 grappleTimer += dt;
@@ -974,7 +1352,7 @@ namespace StinkyMan.World
                 player.Position = Vector2.Lerp(grappleFrom, grappleTo, t);
                 if (t >= 1f) player.IsGrappling = false;
             }
-            else if (Pressed(Keys.L) && player.HasGrapple)
+            else if (Equipment.ConsumeGrappleRequest() && player.HasGrapple)
             {
                 Prop bestPost = null; float bestDist = 370f;
                 foreach (var prop in Props)
@@ -994,12 +1372,28 @@ namespace StinkyMan.World
                     Vector2 landing = pc + dir * 92f;
                     landing.X = MathHelper.Clamp(landing.X, 70, Game1.VirtualWidth - 70);
                     landing.Y = MathHelper.Clamp(landing.Y, 96, Game1.VirtualHeight - 70);
-                    grappleFrom = player.Position;
-                    grappleTo = landing - new Vector2(32, 54);
-                    grappleDuration = Math.Max(0.18f, bestDist / 640f);
-                    grappleTimer = 0f;
-                    player.IsGrappling = true;
-                    GameSounds.GateOpen?.Play(0.7f, 0.4f, 0f);
+                    // Atterrissage validé : derrière le poteau, sinon
+                    // devant, sinon plus loin devant ; jamais dans un
+                    // pilier/coffre/PNJ ni dans l'acide/le fossé
+                    Vector2 cand = landing - new Vector2(32, 54);
+                    if (!LandingFree(player, cand))
+                        cand = pc - dir * 52f - new Vector2(32, 54);
+                    if (!LandingFree(player, cand))
+                        cand = pc - dir * 92f - new Vector2(32, 54);
+                    if (LandingFree(player, cand))
+                    {
+                        grappleFrom = player.Position;
+                        grappleTo = cand;
+                        grappleDuration = Math.Max(0.18f, bestDist / 640f);
+                        grappleTimer = 0f;
+                        player.IsGrappling = true;
+                        GameSounds.GateOpen?.Play(0.7f, 0.4f, 0f);
+                    }
+                    else if (objectiveCooldown <= 0f)
+                    {
+                        ObjectiveToShow = "Pas de place pour atterrir de l'autre côté du poteau !";
+                        objectiveCooldown = 4f;
+                    }
                 }
                 else
                 {
@@ -1022,7 +1416,22 @@ namespace StinkyMan.World
                         bestEnemy.GrappleStun();
                         Vector2 pull = center - bestEnemy.Position;
                         if (pull.Length() > 0) pull.Normalize();
-                        bestEnemy.Position += pull * 64f;
+                        // Traction validée contre murs/props/PNJ :
+                        // 64 px, sinon 32, sinon 16, sinon rien
+                        foreach (float pullDist in new[] { 64f, 32f, 16f })
+                        {
+                            Vector2 nextEnemyPos = bestEnemy.Position
+                                + pull * pullDist;
+                            Rectangle enemyHb = bestEnemy.Hitbox;
+                            enemyHb.Offset(
+                                (int)(nextEnemyPos.X - bestEnemy.Position.X),
+                                (int)(nextEnemyPos.Y - bestEnemy.Position.Y));
+                            if (!RoomHelper.IsBlocked(enemyHb, Colliders()))
+                            {
+                                bestEnemy.Position = nextEnemyPos;
+                                break;
+                            }
+                        }
                         GameSounds.EnemyHit?.Play(0.8f, 0.3f, 0f);
                         ObjectiveToShow = shield
                             ? "Le grappin arrache le bouclier ! Rot de face, maintenant !"
@@ -1030,41 +1439,28 @@ namespace StinkyMan.World
                     }
                     else if (objectiveCooldown <= 0f)
                     {
-                        ObjectiveToShow = "Grappin (L) : vise un poteau pourri ou un ennemi.";
+                        ObjectiveToShow = "Grappin (clic droit) : vise un poteau pourri ou un ennemi.";
                         objectiveCooldown = 4f;
                     }
                 }
             }
 
-            // ---- Charge Roquefort (F) : effets pendant la ruée ----
-            if (!player.IsCharging) { chargeHit.Clear(); chargePushed.Clear(); }
+            // ---- Bottes Roquefort (clic droit, 10 s) : effets au contact ----
+            // Poussée : plus de coup instantané de 58 px (trop fluide,
+            // Michael 2026-12-15). Les bottes actives boostent la
+            // poussée lourde (BootsPushMultiplier) et autorisent le
+            // métal sans gants, mais ça reste pesant et progressif.
+            if (!player.IsCharging) { chargeHit.Clear(); }
             else
             {
                 Rectangle reach = player.Hitbox; reach.Inflate(16, 16);
-                for (int i = Props.Count - 1; i >= 0; i--)
+                // Instantané : BreakCracked retire plusieurs props
+                // d'un coup (même WorldId), pas d'indice hors bornes
+                foreach (var prop in new List<Prop>(Props))
                 {
-                    var prop = Props[i];
+                    if (!Props.Contains(prop)) continue;
                     if (prop.Kind == "cracked" && reach.Intersects(prop.Collider))
-                        BreakCracked(prop, "La Charge Roquefort brise le mur fissuré !");
-                    else if (prop.Pushable && !chargePushed.Contains(prop) &&
-                             reach.Intersects(prop.Collider))
-                    {
-                        chargePushed.Add(prop);
-                        Vector2 next = prop.Position + player.ChargeDir * 58f;
-                        Rectangle nextCol = new Rectangle((int)next.X, (int)next.Y,
-                            prop.Width, prop.Height);
-                        bool blocked = next.X < 48 || next.Y < 70 ||
-                            next.X > Game1.VirtualWidth - 48 - prop.Width ||
-                            next.Y > Game1.VirtualHeight - 56 - prop.Height;
-                        foreach (var other in Props)
-                            if (other != prop && other.Solid && other.Kind != "plate" &&
-                                nextCol.Intersects(other.Collider)) blocked = true;
-                        if (!blocked)
-                        {
-                            prop.Position = next;
-                            GameSounds.EnemyHit?.Play(0.7f, -0.4f, 0f);
-                        }
-                    }
+                        BreakCracked(prop, "Les Bottes Roquefort brisent le mur fissuré !");
                 }
                 foreach (var e in Enemies)
                 {
@@ -1080,8 +1476,8 @@ namespace StinkyMan.World
                 }
             }
 
-            // ---- Bombes Camembert (B) ----
-            if (Pressed(Keys.B) && player.HasBombes)
+            // ---- Bombes Camembert (clic droit) ----
+            if (Equipment.ConsumeBombRequest() && player.HasBombes)
             {
                 if (player.BombCount > 0)
                 {
@@ -1110,14 +1506,24 @@ namespace StinkyMan.World
                     e.StunTimer = Math.Max(e.StunTimer, 1.4f);
                     if (e.Health <= 0) { e.IsActive = false; GameSounds.EnemyDie?.Play(); }
                 }
-                for (int j = Props.Count - 1; j >= 0; j--)
-                    if (Props[j].Kind == "cracked" &&
-                        Vector2.Distance(Props[j].Collider.Center.ToVector2(), bomb.pos) <= 150f)
-                        BreakCracked(Props[j], "La Bombe Camembert souffle le mur fissuré !");
-                for (int j = Props.Count - 1; j >= 0; j--)
-                    if ((Props[j].Kind == "cuve-sabotage" || Props[j].Kind == "generateur") &&
-                        Vector2.Distance(Props[j].Collider.Center.ToVector2(), bomb.pos) <= 160f)
-                        SabotageProp(Props[j]);
+                // Instantanés : BreakCracked/SabotageProp retirent
+                // plusieurs props, l'ancien indice j sortait des bornes
+                var toBreak = new List<Prop>();
+                var toSabotage = new List<Prop>();
+                foreach (var prop in Props)
+                {
+                    if (prop.Kind == "cracked" &&
+                        Vector2.Distance(prop.Collider.Center.ToVector2(), bomb.pos) <= 150f)
+                        toBreak.Add(prop);
+                    if ((prop.Kind == "cuve-sabotage" || prop.Kind == "generateur") &&
+                        Vector2.Distance(prop.Collider.Center.ToVector2(), bomb.pos) <= 160f)
+                        toSabotage.Add(prop);
+                }
+                foreach (var prop in toBreak)
+                    if (Props.Contains(prop))
+                        BreakCracked(prop, "La Bombe Camembert souffle le mur fissuré !");
+                foreach (var prop in toSabotage)
+                    if (Props.Contains(prop)) SabotageProp(prop);
                 if (Vector2.Distance(center, bomb.pos) <= 72f)
                     player.TakeDamage(10, bomb.pos);
                 ObjectiveToShow = "BOUM. Ça sent le camembert de guerre.";
@@ -1142,7 +1548,7 @@ namespace StinkyMan.World
                 {
                     WorldState.OpenedGates.Add(gate.WorldId);
                     Props.RemoveAt(i);
-                    GameSounds.GateOpen?.Play();
+                    PlayPlateGateOpen();
                     ObjectiveToShow = "Les plaques sous les blocs ouvrent la grille !";
                 }
             }
@@ -1156,7 +1562,7 @@ namespace StinkyMan.World
                     if (!touch.Intersects(prop.Collider)) continue;
                     if (prop.Kind == "cracked" && !player.HasCharge && !player.HasBombes)
                     {
-                        ObjectiveToShow = "Un mur fissuré. Une charge sismique ou une bombe le briserait...";
+                        ObjectiveToShow = "Un mur fissuré. Des bottes sismiques ou une bombe le briserait...";
                         objectiveCooldown = 4f;
                     }
                     else if (prop.Kind == "northgate")
@@ -1176,7 +1582,7 @@ namespace StinkyMan.World
                 WorldState.OpenedGates.Add("decharge:grappin-combat");
                 Props.RemoveAll(g => g.Kind == "combatgate");
                 if (!WorldState.CollectedObjects.Contains("decharge_grappin:grappin"))
-                    Items.Add(new WorldItem(ItemType.GrapplePower, Assets.Prop("poteau-grappin"), null,
+                    Items.Add(new WorldItem(ItemType.GrapplePower, Assets.Prop("icone-grappin"), null,
                         new Vector2(372, 230), "decharge_grappin:grappin"));
                 ObjectiveToShow = "Le gardien MK-II est vaincu ! Une liane de moisissure pend au sol...";
                 Quests.MainStage = Math.Max(Quests.MainStage, 30);
@@ -1188,7 +1594,7 @@ namespace StinkyMan.World
                 WorldState.OpenedGates.Add("station:charge-combat");
                 Props.RemoveAll(g => g.Kind == "combatgate");
                 if (!WorldState.CollectedObjects.Contains("station_charge:charge"))
-                    Items.Add(new WorldItem(ItemType.ChargePower, Assets.Prop("fromage"), null,
+                    Items.Add(new WorldItem(ItemType.ChargePower, Assets.Prop("icone-bottes"), null,
                         new Vector2(372, 230), "station_charge:charge"));
                 ObjectiveToShow = "Le blob géant est vaincu ! Quelque chose de sismique fermente...";
             }
@@ -1219,8 +1625,8 @@ namespace StinkyMan.World
             {
                 if (e is CompactorX cx && e.IsActive && cx.ConsumeSummon())
                 {
-                    Enemies.Add(new Ferrailleur(Assets.Rat, new Vector2(150, 140), Assets.GraphicsDevice));
-                    Enemies.Add(new Ferrailleur(Assets.Rat, new Vector2(600, 140), Assets.GraphicsDevice));
+                    Enemies.Add(new Ferrailleur(Assets.Ferrailleur, new Vector2(150, 140), Assets.GraphicsDevice));
+                    Enemies.Add(new Ferrailleur(Assets.Ferrailleur, new Vector2(600, 140), Assets.GraphicsDevice));
                     ObjectiveToShow = "Le Compactor-X appelle ses ferrailleurs !";
                     break;
                 }
@@ -1352,17 +1758,17 @@ namespace StinkyMan.World
                         Enemies.Add(new GardeElite(Assets.CleanMan,
                             new Vector2(600, 140), Assets.GraphicsDevice));
                         GameSounds.CleanManShoot?.Play(1f, 0.6f, 0f);
-                        ObjectiveToShow = "ALARME ODEUR ! Les gardes d'élite arrivent ! Bennes ou Aura (G) !";
+                        ObjectiveToShow = "ALARME ODEUR ! Les gardes d'élite arrivent ! Bennes ou Aura (clic droit) !";
                     }
                 }
                 cameras[prop.WorldId] = cam;
             }
 
             // ---- Sabotage au rot / à la charge (bombe : UpdateJalon6) ----
-            for (int i = Props.Count - 1; i >= 0; i--)
+            foreach (var prop in new List<Prop>(Props))
             {
-                var prop = Props[i];
-                if (prop.Kind != "cuve-sabotage" && prop.Kind != "generateur") continue;
+                if ((prop.Kind != "cuve-sabotage" && prop.Kind != "generateur")
+                    || !Props.Contains(prop)) continue;
                 Rectangle zone = prop.Collider; zone.Inflate(18, 18);
                 bool hit = player.IsCharging && zone.Intersects(player.Hitbox);
                 if (!hit && prop.Kind == "cuve-sabotage")
@@ -1373,7 +1779,7 @@ namespace StinkyMan.World
                 else if (prop.Kind == "generateur" && objectiveCooldown <= 0f &&
                          zone.Intersects(player.Hitbox))
                 {
-                    ObjectiveToShow = "Le générateur de la Tour. Une Bombe Camembert (B) ou une Charge (F) le saboterait.";
+                    ObjectiveToShow = "Le générateur de la Tour. Une Bombe Camembert (clic droit) ou une Charge (clic droit) le saboterait.";
                     objectiveCooldown = 4f;
                 }
             }
@@ -1653,16 +2059,16 @@ namespace StinkyMan.World
             if (objectiveCooldown <= 0f)
             {
                 ObjectiveToShow = Id == "egouts_fosse"
-                    ? "De la javel ! Franchis-la au Pet Propulsif (Maj)."
+                    ? "De la javel ! Franchis-la au Pet Propulsif (clic droit)."
                     : Id.StartsWith("station_") || Id.StartsWith("marais_")
-                    ? "De l'acide ! Grappin (L) sur un poteau, dash (Maj), ou baisse le niveau à la vanne."
+                    ? "De l'acide ! Grappin (clic droit) sur un poteau, dash (clic droit), ou baisse le niveau à la vanne."
                     : Id.StartsWith("decharge_")
-                    ? "Un fossé de ferraille ! Grappin (L) sur un poteau pourri."
+                    ? "Un fossé de ferraille ! Grappin (clic droit) sur un poteau pourri."
                     : Id.StartsWith("entrepot_")
-                    ? "Du parfum concentré ! Grappin (L), dash (Maj), ou baisse le niveau à la vanne."
+                    ? "Du parfum concentré ! Grappin (clic droit), dash (clic droit), ou baisse le niveau à la vanne."
                     : Id.StartsWith("tour")
-                    ? "Du désinfectant ! Grappin (L) sur un poteau pourri."
-                    : "Le courant t'emporte ! Dash par-dessus (Maj), puis la valve aux gants.";
+                    ? "Du désinfectant ! Grappin (clic droit) sur un poteau pourri."
+                    : "Le courant t'emporte ! Dash par-dessus (clic droit), puis la valve aux gants.";
                 objectiveCooldown = 4f;
             }
         }
@@ -1767,7 +2173,7 @@ namespace StinkyMan.World
             // Assombrissement vers la sortie
             for (int i = 0; i < 6; i++)
             {
-                float a = 0.12f + i * 0.11f;
+                float a = 0.04f + i * 0.045f;
                 if (side == 'E' || side == 'W')
                 {
                     int w = dest.Width / 6 + 1;
@@ -1840,7 +2246,7 @@ namespace StinkyMan.World
             char side = '\0';
             if (Id == "fromagerie_1_0" || Id == "fromagerie_garde") side = 'N';
             else if (Id == "fromagerie_egouts" || Id == "fromagerie_atelier" ||
-                     Id == "fromagerie_0_-1" || Id == "fromagerie_egoutnord") side = 'E';
+                     Id == "fromagerie_0_-1") side = 'E';
             else if (Id == "fromagerie_antichambre") side = 'W';
             else if (Id == "fromagerie_egoutnord") side = 'S';
             if (side == '\0') return;
@@ -1850,6 +2256,7 @@ namespace StinkyMan.World
                 var c = new Color(70, 62, 50) * (1f - i * 0.16f);
                 Rectangle r;
                 if (side == 'N') r = new Rectangle(GapLeft + 8, 62 - i * 13, GapRight - GapLeft - 16, 10);
+                else if (side == 'S') r = new Rectangle(GapLeft + 8, Game1.VirtualHeight - 72 + i * 13, GapRight - GapLeft - 16, 10);
                 else if (side == 'E') r = new Rectangle(Game1.VirtualWidth - 66 + i * 13, GapTop + 12, 10, GapBottom - GapTop - 24);
                 else r = new Rectangle(56 - i * 13, GapTop + 12, 10, GapBottom - GapTop - 24);
                 sb.Draw(Assets.Pixel, r, c);
@@ -1872,7 +2279,7 @@ namespace StinkyMan.World
             // Ruelle et fromagerie : le cadre de murs est dessiné par le code,
             // ouvertures exactement alignées sur les sorties. Aucun tunnel
             // dessiné par l'IA, aucun trou noir décalé.
-            if (Id.StartsWith("ruelle") || Id.StartsWith("fromagerie") ||
+            if (Id.StartsWith("ruelle") || Id.StartsWith("fromagerie") || Id == "cour_usine" ||
                 Id.StartsWith("egouts_") || Id.StartsWith("nord_") ||
                 Id.StartsWith("decharge_") || Id.StartsWith("marais_") ||
                 Id.StartsWith("station_") || Id.StartsWith("ville_") ||
@@ -1909,7 +2316,10 @@ namespace StinkyMan.World
                     : new[] { new Rectangle(170, 350, 70, 40), new Rectangle(540, 350, 70, 40) };
                 foreach (var sw in plates)
                 {
-                    bool on = Props.Exists(p => p.Pushable && sw.Intersects(p.Collider));
+                    // Enfoncée par une caisse OU par StinkyMan dessus :
+                    // elle descend de 3 px et verdit (mécanisme visible)
+                    bool on = sw.Intersects(player.Hitbox)
+                        || Props.Exists(p => p.Pushable && sw.Intersects(p.Collider));
                     int press = on ? 3 : 0;
                     spriteBatch.Draw(Assets.Prop("plaque-switch"),
                         new Rectangle(sw.X - 5, sw.Y - 18 + press, 80, 62),
@@ -1919,10 +2329,14 @@ namespace StinkyMan.World
             foreach (var prop in Props)
                 if (prop.Kind == "plate")
                 {
-                    bool on = Props.Exists(bloc => bloc.Pushable &&
-                        bloc.Collider.Intersects(prop.Collider));
+                    Rectangle zone = prop.Collider; zone.Inflate(10, 10);
+                    bool on = zone.Intersects(player.Hitbox)
+                        || Props.Exists(bloc => bloc.Pushable &&
+                            bloc.Collider.Intersects(zone));
+                    int press = on ? 3 : 0;
                     spriteBatch.Draw(prop.Texture,
-                        new Rectangle((int)prop.Position.X, (int)prop.Position.Y,
+                        new Rectangle((int)prop.Position.X,
+                            (int)prop.Position.Y + press,
                             prop.Width, prop.Height),
                         on ? new Color(170, 255, 150) : Color.White);
                 }
@@ -1980,8 +2394,8 @@ namespace StinkyMan.World
                     int bw = 420;
                     spriteBatch.Draw(Assets.Pixel, new Rectangle(180, 42, bw, 20), Color.Black);
                     spriteBatch.Draw(Assets.Pixel, new Rectangle(182, 44,
-                        (int)((bw - 4) * MathHelper.Clamp(boss.Health / 420f, 0f, 1f)), 16), Color.Red);
-                    string label = "ASPIRATEUR GEANT";
+                        (int)((bw - 4) * MathHelper.Clamp(boss.Health / (float)BossVacuum.MaxHealth, 0f, 1f)), 16), Color.Red);
+                    string label = "ASPIRATEUR GEANT — phase " + boss.Phase + "/3";
                     Vector2 ls = Assets.GameFont.MeasureString(label);
                     spriteBatch.DrawString(Assets.GameFont, label,
                         new Vector2(390 - ls.X / 2f, 66), Color.Red);
@@ -2050,8 +2464,9 @@ namespace StinkyMan.World
             }
             cutscene.Draw(spriteBatch);
             intro.Draw(spriteBatch, player);
+            story.Draw(spriteBatch, player);
             // Indicateur de dialogue au-dessus du PNJ proche
-            if (!npcDialogue.IsActive && !shop.IsOpen)
+            if (!npcDialogue.IsActive && !shop.IsOpen && !story.IsPlaying)
             {
                 foreach (var npc in Npcs)
                 {

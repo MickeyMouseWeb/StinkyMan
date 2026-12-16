@@ -17,15 +17,16 @@ namespace StinkyMan.UI
         private string currentBannerWrapped = null;
         private float bannerTimer = 0f;
         private string commentText = null;
-        private string questRaw = null;      // cache du suivi de quête
-        private string questWrapped = null;  // (pas de Wrap par frame)
         private float commentTimer = 0f;
+        // Pensées de StinkyMan : file d'attente, jamais deux bulles à la fois
+        private readonly Queue<string> thoughtQueue = new Queue<string>();
+        public bool BubbleBusy => commentTimer > 0 || thoughtQueue.Count > 0;
 
         public Hud(GraphicsDevice graphicsDevice, SpriteFont gameFont)
         {
             font = gameFont;
             pixel = Assets.Pixel;
-            keyIcon = Assets.KeyIcon;
+            keyIcon = Assets.Prop("icone-cle");
         }
 
         public void Update(GameTime gameTime, Player player)
@@ -46,19 +47,31 @@ namespace StinkyMan.UI
                 bannerTimer = 4f;
             }
             if (commentTimer > 0) commentTimer -= deltaTime;
-            // Suivi de quête : wrap recalculé seulement quand l'objectif change
-            if (questRaw != Quests.MainObjective)
+            else if (thoughtQueue.Count > 0)
             {
-                questRaw = Quests.MainObjective;
-                questWrapped = TextHelper.Wrap(font, questRaw, 430);
+                commentText = TextHelper.Wrap(font, thoughtQueue.Dequeue(), 300);
+                commentTimer = 6.5f;
             }
         }
 
-        /// <summary>Bulle de commentaire de StinkyMan au-dessus de sa tête.</summary>
+        /// <summary>Bulle de pensée de StinkyMan au-dessus de sa tête
+        /// (commentaires d'ambiance, courte).</summary>
         public void ShowComment(string text)
         {
-            commentText = TextHelper.Wrap(font, text, 250);
+            if (BubbleBusy) return; // une pensée utile passe avant l'ambiance
+            commentText = TextHelper.Wrap(font, text, 300);
             commentTimer = 4.5f;
+        }
+
+        /// <summary>Pensée qui dit quoi faire (remplace le suivi de quête
+        /// HUD retiré) : en file si une bulle est déjà affichée, lue
+        /// plus longtemps parce qu'elle porte la direction.</summary>
+        public void ShowThought(string text)
+        {
+            if (text == null) return;
+            if (commentTimer > 0) { thoughtQueue.Enqueue(text); return; }
+            commentText = TextHelper.Wrap(font, text, 300);
+            commentTimer = 6.5f;
         }
 
         /// <summary>Affiche une bannière d'objectif pendant quelques secondes.</summary>
@@ -88,34 +101,44 @@ namespace StinkyMan.UI
             spriteBatch.Draw(pixel, new Rectangle(barX, barY, currentWidth, barHeight), stinkColor);
 
             // Texte localisé centré + valeur réelle (le max grandit avec
-            // les cœurs : l'ancien affichage supposait 100)
+            // les coeurs : l'ancien affichage supposait 100)
             string stinkText = GameText.StinkLabel + " " + (int)player.StinkMeter +
                 "/" + (int)player.MaxStink;
             Vector2 labelSize = font.MeasureString(stinkText);
-            spriteBatch.DrawString(font, stinkText, new Vector2(barX + (maxBarWidth - labelSize.X) / 2f, barY + (barHeight - labelSize.Y) / 2f), Color.Black);
+            float labelScale = System.Math.Min(1f, (maxBarWidth - 8) / labelSize.X);
+            spriteBatch.DrawString(font, stinkText,
+                new Vector2(barX + (maxBarWidth - labelSize.X * labelScale) / 2f,
+                    barY + (barHeight - labelSize.Y * labelScale) / 2f),
+                Color.Black, 0f, Vector2.Zero, labelScale, SpriteEffects.None, 0f);
 
-            // Icône de clé dorée + compteur
+            // Icône de clé dorée + compteur texte (les carrés par clé
+            // empiétaient sur les capsules dès 4 clés)
             int keyStartX = 195;
             spriteBatch.Draw(keyIcon, new Rectangle(keyStartX, 9, 24, 24), Color.White);
-            for (int i = 0; i < player.KeyCount; i++)
-            {
-                spriteBatch.Draw(pixel, new Rectangle(keyStartX + 30 + (i * 14), 15, 10, 12), Color.Gold);
-            }
+            spriteBatch.DrawString(font, "x" + player.KeyCount,
+                new Vector2(keyStartX + 27, 12), Color.Gold);
 
-            
-
-            // Capsules et canettes
+            // Capsules et canettes : positions dynamiques selon la
+            // largeur des compteurs (x1000+ ne chevauche plus rien)
             spriteBatch.Draw(Assets.Capsule, new Rectangle(270, 8, 26, 26), Color.White);
-            spriteBatch.DrawString(font, "x" + player.Capsules, new Vector2(300, 12), Color.Gold);
-            spriteBatch.Draw(Assets.Canette, new Rectangle(352, 6, 22, 28), Color.White);
-            spriteBatch.DrawString(font, "x" + player.Sodas, new Vector2(378, 12), Color.White);
+            string capsulesText = "x" + player.Capsules;
+            spriteBatch.DrawString(font, capsulesText, new Vector2(300, 12), Color.Gold);
+            int canetteX = System.Math.Max(352,
+                300 + (int)font.MeasureString(capsulesText).X + 8);
+            spriteBatch.Draw(Assets.Canette, new Rectangle(canetteX, 6, 22, 28), Color.White);
+            string sodasText = "x" + player.Sodas;
+            spriteBatch.DrawString(font, sodasText,
+                new Vector2(canetteX + 26, 12), Color.White);
 
             // Croûtes de fromage x/12 (complétion, jalon 8)
             if (player.Croutes > 0)
             {
-                spriteBatch.Draw(Assets.Prop("fromage"), new Rectangle(424, 8, 26, 26), Color.White);
+                int crouteX = System.Math.Max(424, canetteX + 26
+                    + (int)font.MeasureString(sodasText).X + 10);
+                spriteBatch.Draw(Assets.Prop("icone-croute"),
+                    new Rectangle(crouteX, 8, 26, 26), Color.White);
                 spriteBatch.DrawString(font, player.Croutes + "/" + Completion.CroutesTotal,
-                    new Vector2(454, 12), new Color(255, 200, 90));
+                    new Vector2(crouteX + 30, 12), new Color(255, 200, 90));
             }
 
             // Boost soda actif : barre rouge sous la puanteur
@@ -125,72 +148,161 @@ namespace StinkyMan.UI
                 spriteBatch.Draw(pixel, new Rectangle(barX, barY + 24, (int)(maxBarWidth * player.SodaBoostTimer / 20f), 6), Color.Red);
             }
 
-            // Bulle de commentaire
+            // Bulle de pensée : nuage pâle au-dessus de StinkyMan, petits
+            // ronds qui descendent vers sa tête. C'est elle qui dit quoi
+            // faire depuis le retrait du suivi de quête en haut à droite.
             if (commentTimer > 0 && commentText != null)
             {
                 Vector2 cs = font.MeasureString(commentText);
                 float bx = MathHelper.Clamp(player.Position.X + 32 - cs.X / 2f, 8, Game1.VirtualWidth - cs.X - 24);
-                float by = MathHelper.Clamp(player.Position.Y - 30 - cs.Y, 40, Game1.VirtualHeight - cs.Y - 16);
-                spriteBatch.Draw(pixel, new Rectangle((int)bx - 8, (int)by - 6, (int)cs.X + 16, (int)cs.Y + 12), Color.Black * 0.85f);
-                spriteBatch.DrawString(font, commentText, new Vector2(bx, by), new Color(200, 255, 170));
+                float by = MathHelper.Clamp(player.Position.Y - 44 - cs.Y, 40, Game1.VirtualHeight - cs.Y - 30);
+                var cloud = new Rectangle((int)bx - 10, (int)by - 8, (int)cs.X + 20, (int)cs.Y + 16);
+                spriteBatch.Draw(pixel, cloud, new Color(30, 45, 25));
+                spriteBatch.Draw(pixel, new Rectangle(cloud.X + 2, cloud.Y + 2,
+                    cloud.Width - 4, cloud.Height - 4), new Color(238, 246, 214) * 0.96f);
+                // Ronds de pensée vers la tête du joueur
+                float hx = MathHelper.Clamp(player.Position.X + 32, cloud.X + 16, cloud.Right - 16);
+                spriteBatch.Draw(pixel, new Rectangle((int)hx - 6, cloud.Bottom + 3, 12, 9),
+                    new Color(238, 246, 214) * 0.96f);
+                spriteBatch.Draw(pixel, new Rectangle((int)hx - 3, cloud.Bottom + 15, 7, 6),
+                    new Color(238, 246, 214) * 0.96f);
+                spriteBatch.DrawString(font, commentText, new Vector2(bx, by), new Color(28, 42, 22));
             }
 
-            // Suivi de quête principale, sous les cases pouvoir : borné en
-            // largeur (wrap) pour ne jamais déborder ni couvrir le HUD
-            string quest = questWrapped ?? Quests.MainObjective;
-            Vector2 qs = font.MeasureString(quest);
-            spriteBatch.Draw(pixel, new Rectangle(Game1.VirtualWidth - (int)qs.X - 24, 48,
-                (int)qs.X + 16, (int)qs.Y + 8), Color.Black * 0.65f);
-            spriteBatch.DrawString(font, quest, new Vector2(Game1.VirtualWidth - qs.X - 16, 52), Color.Gold);
+            // ---- Outil actif CLIC DROIT (chantier B) ----
+            // Grande case en haut à droite : l'outil équipé, son nom,
+            // sa recharge et son stock. À sa gauche, la mini-rangée des
+            // outils possédés (molette/Tab pour cycler, l'actif est
+            // encadré d'or) puis la case du rot (clic gauche).
+            Texture2D ToolIcon(ActiveTool tool) => tool switch
+            {
+                ActiveTool.Pet => Assets.Prop("icone-pet"),
+                ActiveTool.Grappin => Assets.Prop("icone-grappin"),
+                ActiveTool.Charge => Assets.Prop("icone-bottes"),
+                ActiveTool.Bombes => Assets.Prop("bombe-camembert"),
+                ActiveTool.Aura => Assets.Prop("aura"),
+                ActiveTool.Coca => Assets.Canette,
+                _ => null,
+            };
 
-            // Case pouvoir en haut à droite
-            int powerBoxX = Game1.VirtualWidth - 48;
-            int powerBoxY = 8;
-            spriteBatch.Draw(pixel, new Rectangle(powerBoxX - 2, powerBoxY - 2, 34, 34), Color.Black);
-            spriteBatch.Draw(pixel, new Rectangle(powerBoxX, powerBoxY, 30, 30), new Color(30, 30, 30));
+            var ownedTools = player.OwnedTools();
+            int slotSize = 48;
+            int slotX = Game1.VirtualWidth - slotSize - 10;
+            int slotY = 8;
+            // Bord droit de la mini-rangée / case rot (sans outil, la
+            // case rot reste collée au bord droit comme avant)
+            int rowRight = ownedTools.Count > 0 ? slotX - 10 : Game1.VirtualWidth - 16;
 
+            if (ownedTools.Count > 0)
+            {
+                ActiveTool active = Equipment.ActiveTool;
+                bool ready = player.ActiveToolReady;
+                // Pulse au changement d'outil, flash rouge au refus
+                int grow = (int)(player.ToolSwitchPulse * 7f);
+                var slot = new Rectangle(slotX - grow / 2, slotY - grow / 2,
+                    slotSize + grow, slotSize + grow);
+                Color border = ready ? Color.Gold : new Color(110, 110, 110);
+                if (player.ToolRefusePulse > 0f)
+                    border = Color.Lerp(border, Color.Red, player.ToolRefusePulse);
+                spriteBatch.Draw(pixel, new Rectangle(slot.X - 3, slot.Y - 3,
+                    slot.Width + 6, slot.Height + 6), Color.Black);
+                spriteBatch.Draw(pixel, slot, border);
+                spriteBatch.Draw(pixel, new Rectangle(slot.X + 3, slot.Y + 3,
+                    slot.Width - 6, slot.Height - 6), new Color(26, 34, 24));
+                Texture2D icon = ToolIcon(active);
+                if (icon != null)
+                {
+                    Color iconTint = ready ? Color.White : Color.White * 0.45f;
+                    if (active == ActiveTool.Aura && player.IsAuraActive)
+                        iconTint = new Color(170, 255, 140);
+                    if (active == ActiveTool.Coca && player.SodaBoosted)
+                        iconTint = new Color(255, 190, 170);
+                    if (active == ActiveTool.Charge && player.IsCharging)
+                        iconTint = new Color(255, 205, 120);
+                    spriteBatch.Draw(icon, new Rectangle(slot.X + 6, slot.Y + 6,
+                        slot.Width - 12, slot.Height - 12), iconTint);
+                }
+                // Recharge : voile sombre qui descend + jauge sous la case
+                float cdRatio = player.ActiveToolCooldownRatio;
+                if (cdRatio < 1f)
+                {
+                    int veilH = (int)((slot.Height - 6) * (1f - cdRatio));
+                    spriteBatch.Draw(pixel, new Rectangle(slot.X + 3, slot.Y + 3,
+                        slot.Width - 6, veilH), Color.Black * 0.55f);
+                    spriteBatch.Draw(pixel, new Rectangle(slotX, slotY + slotSize + 4,
+                        slotSize, 5), Color.Black);
+                    spriteBatch.Draw(pixel, new Rectangle(slotX, slotY + slotSize + 4,
+                        (int)(slotSize * cdRatio), 5), Color.Gold);
+                }
+                // Stock (bombes / canettes) en badge coin haut-droit
+                int stock = active == ActiveTool.Bombes ? player.BombCount
+                    : active == ActiveTool.Coca ? player.Sodas : -1;
+                if (stock >= 0)
+                {
+                    string stockText = "x" + stock;
+                    Vector2 ss = font.MeasureString(stockText);
+                    var badge = new Rectangle(slot.Right - (int)ss.X - 8, slot.Y - 6,
+                        (int)ss.X + 8, (int)ss.Y + 2);
+                    spriteBatch.Draw(pixel, badge, Color.Black);
+                    spriteBatch.DrawString(font, stockText,
+                        new Vector2(badge.X + 4, badge.Y + 1),
+                        stock > 0 ? Color.Gold : Color.Red);
+                }
+                // Nom de l'outil + rappel du bouton, sous la case
+                string toolName = Equipment.ToolLabel(active);
+                Vector2 ns = font.MeasureString(toolName);
+                float nameScale = System.Math.Min(0.85f, 118f / ns.X);
+                spriteBatch.DrawString(font, toolName,
+                    new Vector2(slotX + slotSize - ns.X * nameScale,
+                        slotY + slotSize + 11),
+                    ready ? Color.White : Color.White * 0.55f,
+                    0f, Vector2.Zero, nameScale, SpriteEffects.None, 0f);
+                string hint = active == ActiveTool.Charge && player.IsCharging
+                    ? "BOTTES " + System.Math.Ceiling(player.BootsTimer) + "s"
+                    : "CLIC DROIT";
+                Vector2 hs = font.MeasureString(hint);
+                spriteBatch.DrawString(font, hint,
+                    new Vector2(slotX + slotSize - hs.X * 0.55f,
+                        slotY + slotSize + 11 + ns.Y * nameScale),
+                    new Color(170, 220, 150) * 0.85f,
+                    0f, Vector2.Zero, 0.55f, SpriteEffects.None, 0f);
+
+                // Mini-rangée des outils possédés, dans l'ordre du cycle
+                if (ownedTools.Count >= 2)
+                {
+                    int mini = 24, gap = 4;
+                    int totalW = ownedTools.Count * mini + (ownedTools.Count - 1) * gap;
+                    int mx = rowRight - totalW;
+                    int my = slotY + (slotSize - mini) / 2;
+                    foreach (var tool in ownedTools)
+                    {
+                        bool isActive = tool == active;
+                        spriteBatch.Draw(pixel, new Rectangle(mx - 2, my - 2,
+                            mini + 4, mini + 4),
+                            isActive ? Color.Gold : Color.Black);
+                        spriteBatch.Draw(pixel, new Rectangle(mx, my, mini, mini),
+                            new Color(30, 30, 30));
+                        Texture2D miniIcon = ToolIcon(tool);
+                        if (miniIcon != null)
+                            spriteBatch.Draw(miniIcon,
+                                new Rectangle(mx + 2, my + 2, mini - 4, mini - 4),
+                                isActive ? Color.White : Color.White * 0.45f);
+                        mx += mini + gap;
+                    }
+                    rowRight -= totalW + 10;
+                }
+            }
+
+            // Case rot (clic gauche maintenu), à gauche de l'outil actif
             if (player.HasBadBreath)
             {
-                spriteBatch.Draw(pixel, new Rectangle(powerBoxX + 6, powerBoxY + 8, 18, 14), new Color(110, 225, 55));
-                spriteBatch.Draw(pixel, new Rectangle(powerBoxX + 10, powerBoxY + 5, 10, 20), new Color(150, 250, 90));
+                int rotX = rowRight - 30;
+                spriteBatch.Draw(pixel, new Rectangle(rotX - 2, slotY + 7, 34, 34), Color.Black);
+                spriteBatch.Draw(pixel, new Rectangle(rotX, slotY + 9, 30, 30), new Color(30, 30, 30));
+                spriteBatch.Draw(Assets.Prop("icone-haleine"),
+                    new Rectangle(rotX + 2, slotY + 11, 26, 26),
+                    player.SodaBoosted ? new Color(190, 255, 220) : Color.White);
             }
-
-            // Case Pet Propulsif (dash Maj) à gauche du rot, recharge 0,8 s
-            if (player.HasDash)
-            {
-                int dashX = powerBoxX - 40;
-                spriteBatch.Draw(pixel, new Rectangle(dashX - 2, powerBoxY - 2, 34, 34), Color.Black);
-                spriteBatch.Draw(pixel, new Rectangle(dashX, powerBoxY, 30, 30), new Color(30, 30, 30));
-                bool ready = player.DashCooldownRatio >= 1f;
-                Color pet = ready ? new Color(240, 200, 80) : new Color(110, 96, 60);
-                // Nuage de pet + chevrons de vitesse
-                spriteBatch.Draw(pixel, new Rectangle(dashX + 4, powerBoxY + 12, 12, 9), pet);
-                spriteBatch.Draw(pixel, new Rectangle(dashX + 17, powerBoxY + 8, 9, 5), pet);
-                spriteBatch.Draw(pixel, new Rectangle(dashX + 17, powerBoxY + 17, 9, 5), pet);
-                // Jauge de recharge sous la case
-                spriteBatch.Draw(pixel, new Rectangle(dashX, powerBoxY + 32, 30, 4), Color.Black);
-                spriteBatch.Draw(pixel, new Rectangle(dashX, powerBoxY + 32,
-                    (int)(30 * player.DashCooldownRatio), 4), pet);
-            }
-
-            // Cases jalon 6 : grappin (L), charge (F), bombes (B + stock)
-            int j6x = powerBoxX - 80;
-            void PowerBox(string label, Color col)
-            {
-                spriteBatch.Draw(pixel, new Rectangle(j6x - 2, powerBoxY - 2, 34, 34), Color.Black);
-                spriteBatch.Draw(pixel, new Rectangle(j6x, powerBoxY, 30, 30), new Color(30, 30, 30));
-                Vector2 ls = font.MeasureString(label);
-                spriteBatch.DrawString(font, label,
-                    new Vector2(j6x + 15 - ls.X / 2f, powerBoxY + 6), col);
-                j6x -= 40;
-            }
-            if (player.HasGrapple) PowerBox("L", new Color(120, 220, 90));
-            if (player.HasCharge) PowerBox("F", new Color(240, 190, 90));
-            if (player.HasBombes) PowerBox("B" + player.BombCount, new Color(250, 230, 150));
-            if (player.HasAura)
-                PowerBox("G", player.IsAuraActive ? new Color(170, 255, 140)
-                    : player.AuraCooldownRatio >= 1f ? new Color(120, 220, 90)
-                    : new Color(80, 110, 70));
 
             // Bannière unique en bas centre, file FIFO
             if (bannerTimer > 0 && currentBanner.text != null)
